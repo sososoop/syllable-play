@@ -1988,7 +1988,7 @@ function resultToHandwriting(){
 function openHandwriting(words){
   // 문장부호 제거, 낱말만 — 글씨연습장 words 파라미터로 전달
   const clean=words.flatMap(w=>w.split(/\s*–\s*/)).map(w=>w.replace(/[.,?!]/g,'').trim()).filter(Boolean).slice(0,60);
-  const url='https://sososoop.github.io/korean-handwriting/?words='+encodeURIComponent(clean.join(','))+(TRIAL?'&trial=1':'');
+  const url='https://sososoop.com/handwriting?words='+encodeURIComponent(clean.join(','))+(TRIAL?'&trial=1':'');
   window.open(url,'_blank');
 }
 
