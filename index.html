@@ -303,6 +303,99 @@
   .gp-btn:last-child{border-right:0}
   .gp-btn:hover:not(.on){background:var(--mint)}
   .gp-btn.on{background:var(--blue);color:#fff}
+  /* 단어 카드: 엘코닌 칸에 잠깐 보여 준 글자를 자모 카드로 똑같이 만들기 (가장 쉬운 게임)
+     카드 색: 자음 노랑 · 모음 흰색 — 칸 색(초성 파랑·받침 주황)과 겹치지 않게 해서 색이 자리를 알려주지 않음 */
+  .wc-opts{display:flex;flex-wrap:wrap;gap:10px 22px;margin:0 0 14px}
+  .wc-opt{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+  .wc-opt-label{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .wc-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .wc-top .hint{margin:0}
+  .wc-stage{border:var(--border);background:var(--surface-2);padding:18px 22px 24px;user-select:none;-webkit-user-select:none}
+  .wc-msg{font-size:19px;font-weight:850;letter-spacing:-.04em;text-align:center;min-height:32px;word-break:keep-all}
+  .wc-msg.good{color:var(--good)} .wc-msg.bad{color:var(--serious)}
+  .wc-bar{height:12px;border:var(--border);background:var(--white);margin:10px auto 20px;max-width:560px;position:relative}
+  .wc-bar.idle{visibility:hidden}
+  .wc-bar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--teal)}
+  .wc-bar[data-kind="build"] i{background:var(--blue)}
+  .wc-bar-cap{position:absolute;right:0;top:-22px;font-size:11px;font-weight:800;color:var(--muted)}
+  .wc-play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:36px;align-items:center;max-width:760px;margin:auto}
+  .wc-box{--u:108px;--m:calc(var(--u)*.76);position:relative;width:calc(var(--u)*2);height:calc(var(--u)*3);flex:none;
+    background:var(--white);border:var(--border);box-shadow:4px 4px 0 var(--soft-shadow)}
+  .wc-z{position:absolute}
+  .wc-z-jung{left:0;top:0;width:100%;height:calc(var(--u)*2);background:var(--jung)}
+  .wc-z-cho{left:0;top:0;width:var(--u);height:var(--u);background:var(--cho);border-right:1px dashed var(--ink);border-bottom:1px dashed var(--ink)}
+  .wc-z-jong{left:0;bottom:0;width:100%;height:var(--u);background:var(--jong);border-top:2px solid var(--ink)}
+  .wc-z-jong.off{background:repeating-linear-gradient(45deg,var(--jong) 0 5px,#fff4ec 5px 9px)}
+  .wc-zl{position:absolute;left:7px;top:4px;font-size:11px;font-weight:800;color:var(--ink-2);opacity:.75;letter-spacing:0;pointer-events:none}
+  .wc-z-jung .wc-zl{left:auto;right:7px}
+  .wc-z .wc-card{position:absolute;left:calc(var(--u)*.12);top:calc(var(--u)*.1)}
+  .wc-z-jung .wc-card.p-jv{left:calc(var(--u)*1.12)}
+  .wc-z-jung .wc-card.p-jh{top:calc(var(--u)*1.1)}
+  .wc-z-jung .wc-card.p-jw{left:calc(var(--u)*1.12);top:calc(var(--u)*1.1)}
+  .wc-z-jong .wc-card{left:calc(var(--u)*.62)}
+  .wc-z-cho.can,.wc-z-jong.can{outline:3px dashed var(--blue);outline-offset:-7px}
+  .wc-z-jung svg{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+  .wc-z-jung.can svg{display:block}
+  .wc-z.can{animation:wcGlow 1s ease-in-out infinite alternate}
+  @keyframes wcGlow{to{filter:brightness(1.06)}}
+  .wc-z.bad{animation:wcShake .4s}
+  .wc-z.bad::after{content:"";position:absolute;inset:0;outline:4px solid var(--crit);outline-offset:-4px;pointer-events:none}
+  .wc-z-jung.bad::after{display:none}
+  .wc-z-jung.bad svg{display:block}
+  .wc-z-jung.bad svg polygon{stroke:var(--crit);stroke-dasharray:none;stroke-width:4}
+  .wc-z.nope{animation:wcShake .35s}
+  @keyframes wcShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .wc-box.merge .wc-card{transition:transform .24s ease-in,opacity .24s ease-in;opacity:.1}
+  .wc-box.merge .wc-z-cho .wc-card{transform:translate(calc(var(--u)*.5),calc(var(--u)*.9)) scale(.6)}
+  .wc-box.merge .wc-z-jung .wc-card{transform:translate(calc(var(--u)*-.3),calc(var(--u)*.4)) scale(.6)}
+  .wc-box.merge .wc-z-jong .wc-card{transform:translateY(calc(var(--u)*-.9)) scale(.6)}
+  .wc-merged{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--white);
+    font-size:calc(var(--u)*1.5);font-weight:900;line-height:1;animation:pop .22s}
+  .wc-card{appearance:none;-webkit-appearance:none;width:var(--m);height:var(--m);padding:0;display:flex;align-items:center;justify-content:center;
+    border:var(--border);background:#ffe9a8;color:var(--ink);font-weight:900;font-size:calc(var(--m)*.62);line-height:1;letter-spacing:0;
+    box-shadow:0 5px 0 var(--ink);touch-action:none;cursor:grab;transition:transform .12s,box-shadow .12s}
+  .wc-card.v{background:var(--white)}
+  .wc-card.model{cursor:default}
+  .wc-card.sel{transform:translateY(-7px);box-shadow:0 12px 0 var(--ink);outline:3px solid var(--blue);outline-offset:3px}
+  .wc-card.dragging{opacity:.25}
+  .wc-card.ghost{position:fixed;left:0;top:0;z-index:99;pointer-events:none;box-shadow:0 12px 0 var(--ink);cursor:grabbing}
+  .wc-side{min-width:0}
+  .wc-tray{--m:70px;display:flex;flex-direction:column;gap:16px;background:var(--white);border:var(--border);padding:16px 16px 20px;min-height:216px;justify-content:center}
+  .wc-row{display:flex;align-items:center;gap:12px}
+  .wc-rl{flex:none;width:30px;font-size:12px;font-weight:800;color:var(--muted)}
+  .wc-slots{display:flex;flex-wrap:wrap;gap:12px}
+  .wc-slot{width:var(--m);height:calc(var(--m) + 5px);position:relative}
+  .wc-slot.empty::before{content:"";position:absolute;left:0;top:0;width:var(--m);height:var(--m);border:2px dashed var(--hair)}
+  .wc-wait{text-align:center;font-size:14px;font-weight:750;color:var(--muted);word-break:keep-all}
+  .wc-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .wc-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:var(--border);background:var(--white);font-weight:800;font-size:15px;padding:11px 18px;white-space:nowrap;transition:transform .12s,box-shadow .12s}
+  .wc-btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--soft-shadow)}
+  .wc-btn:active:not(:disabled){transform:none;box-shadow:none}
+  .wc-btn.primary{background:var(--blue);color:#fff}
+  .wc-btn:disabled{opacity:.4;cursor:default}
+  .wc-logbox{margin-top:16px;border:1px solid var(--hair);background:var(--white);padding:12px 14px}
+  .wc-log-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:850;margin-bottom:8px}
+  .wc-log-head .mini-btn{margin-left:auto}
+  .wc-log{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+  .wc-log li{border:1px solid var(--ink);background:var(--warn-soft);font-size:13px;font-weight:750;padding:5px 10px}
+  .wc-log li b{font-size:15px}
+  .wc-log .none{border-style:dashed;background:none;color:var(--muted);font-weight:600}
+  @media (max-width:760px){
+    .wc-stage{padding:14px 12px 18px}
+    .wc-msg{font-size:17px}
+    .wc-play{grid-template-columns:1fr;gap:22px;justify-items:center}
+    .wc-box{--u:88px}
+    .wc-side{width:100%}
+    .wc-tray{--m:56px;padding:14px 10px 16px;min-height:180px;gap:12px}
+    .wc-row{flex-direction:column;gap:6px}.wc-rl{width:auto}.wc-slots{gap:9px;justify-content:center}
+    .wc-actions{justify-content:center}
+  }
+  @media (max-width:560px){
+    #gamePanel .game-picker{display:grid;grid-template-columns:1fr 1fr}
+    #gamePanel .gp-btn:nth-child(2n){border-right:0}
+    #gamePanel .gp-btn:nth-child(-n+2){border-bottom:1px solid var(--ink)}
+  }
+  @media (prefers-reduced-motion:reduce){.wc-z,.wc-card,.wc-merged,.wc-box.merge .wc-card{animation:none!important;transition:none!important}}
   .particle{position:absolute;width:11px;height:11px;border:2px solid var(--ink);pointer-events:none;z-index:8;animation:burst .5s ease-out forwards}
   @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
   .rain-arena{overflow:hidden}
@@ -629,7 +722,7 @@
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-prog" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/><rect x="8" y="3" width="8" height="8"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="2"/><path d="M7 10v5M4.5 12.5h5M15 12h.01M18 14h.01"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM13 6l3 3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v6h16v-6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v6h16v-6"/></symbol><symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></symbol><symbol id="i-brick" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 12h18M9 5v7M15 12v7"/></symbol><symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 3v5M17 5v5M12 9v5M6 14v4M18 15v4M3 21h18"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5h10"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-prog" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/><rect x="8" y="3" width="8" height="8"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="2"/><path d="M7 10v5M4.5 12.5h5M15 12h.01M18 14h.01"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM13 6l3 3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v6h16v-6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v6h16v-6"/></symbol><symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></symbol><symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></symbol><symbol id="i-brick" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 12h18M9 5v7M15 12v7"/></symbol><symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 3v5M17 5v5M12 9v5M6 14v4M18 15v4M3 21h18"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="14"/><path d="M8 3h13v14"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5h10"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol></svg>
 <header class="masthead">
   <div class="masthead-inner">
     <span class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAAAXNSR0IArs4c6QAAAQhlWElmTU0AKgAAAAgABwESAAMAAAABAAEAAAEaAAUAAAABAAAAYgEbAAUAAAABAAAAagEoAAMAAAABAAIAAAExAAIAAAA5AAAAcgE7AAIAAAANAAAArIdpAAQAAAABAAAAugAAAAAAAAC0AAAAAQAAALQAAAABQ2FudmEgZG9jPURBSE9xamRZM3FvIHVzZXI9VUFFMkl1QUpNZ0kgYnJhbmQ9QkFFMkluQ3lrRUEAAHNldW5neXVuIGxlZQAAAAaQAAAHAAAABDAyMTCRAQAHAAAABAECAwCgAAAHAAAABDAxMDCgAQADAAAAAQABAACgAgAEAAAAAQAAAICgAwAEAAAAAQAAAIAAAAAA5RWdCQAAAAlwSFlzAAAbrwAAG68BXhqRHAAABkZpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IlhNUCBDb3JlIDYuMC4wIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6ZXhpZj0iaHR0cDovL25zLmFkb2JlLmNvbS9leGlmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIKICAgICAgICAgICAgeG1sbnM6dGlmZj0iaHR0cDovL25zLmFkb2JlLmNvbS90aWZmLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyI+CiAgICAgICAgIDxleGlmOkNvbG9yU3BhY2U+NjU1MzU8L2V4aWY6Q29sb3JTcGFjZT4KICAgICAgICAgPGV4aWY6UGl4ZWxYRGltZW5zaW9uPjIzNTE8L2V4aWY6UGl4ZWxYRGltZW5zaW9uPgogICAgICAgICA8ZXhpZjpFeGlmVmVyc2lvbj4wMjEwPC9leGlmOkV4aWZWZXJzaW9uPgogICAgICAgICA8ZXhpZjpGbGFzaFBpeFZlcnNpb24+MDEwMDwvZXhpZjpGbGFzaFBpeFZlcnNpb24+CiAgICAgICAgIDxleGlmOlBpeGVsWURpbWVuc2lvbj4yMzUxPC9leGlmOlBpeGVsWURpbWVuc2lvbj4KICAgICAgICAgPGV4aWY6Q29tcG9uZW50c0NvbmZpZ3VyYXRpb24+CiAgICAgICAgICAgIDxyZGY6U2VxPgogICAgICAgICAgICAgICA8cmRmOmxpPjE8L3JkZjpsaT4KICAgICAgICAgICAgICAgPHJkZjpsaT4yPC9yZGY6bGk+CiAgICAgICAgICAgICAgIDxyZGY6bGk+MzwvcmRmOmxpPgogICAgICAgICAgICAgICA8cmRmOmxpPjA8L3JkZjpsaT4KICAgICAgICAgICAgPC9yZGY6U2VxPgogICAgICAgICA8L2V4aWY6Q29tcG9uZW50c0NvbmZpZ3VyYXRpb24+CiAgICAgICAgIDx4bXA6Q3JlYXRvclRvb2w+Q2FudmEgZG9jPURBSE9xamRZM3FvIHVzZXI9VUFFMkl1QUpNZ0kgYnJhbmQ9QkFFMkluQ3lrRUE8L3htcDpDcmVhdG9yVG9vbD4KICAgICAgICAgPHRpZmY6UmVzb2x1dGlvblVuaXQ+MjwvdGlmZjpSZXNvbHV0aW9uVW5pdD4KICAgICAgICAgPHRpZmY6T3JpZW50YXRpb24+MTwvdGlmZjpPcmllbnRhdGlvbj4KICAgICAgICAgPHRpZmY6WFJlc29sdXRpb24+MTgwPC90aWZmOlhSZXNvbHV0aW9uPgogICAgICAgICA8dGlmZjpZUmVzb2x1dGlvbj4xODA8L3RpZmY6WVJlc29sdXRpb24+CiAgICAgICAgIDxkYzp0aXRsZT4KICAgICAgICAgICAgPHJkZjpBbHQ+CiAgICAgICAgICAgICAgIDxyZGY6bGkgeG1sOmxhbmc9IngtZGVmYXVsdCI+7KCc66qpIOyXhuuKlCDrlJTsnpDsnbggLSAyPC9yZGY6bGk+CiAgICAgICAgICAgIDwvcmRmOkFsdD4KICAgICAgICAgPC9kYzp0aXRsZT4KICAgICAgICAgPGRjOmNyZWF0b3I+CiAgICAgICAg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" alt="" width="32" height="32"><span>소소숲<span class="brand-sub"> : 지혜의 기록소</span></span></span>
@@ -766,11 +859,12 @@
     <div class="card">
       <h2><svg class="ic"><use href="#i-game"/></svg>타자 게임 <button id="soundToggle" class="mini-btn" style="margin-left:auto" onclick="toggleSound()">🔊</button></h2>
       <div class="game-picker">
-        <button class="gp-btn on" data-game="brick" onclick="selectGame('brick')"><svg class="ic"><use href="#i-brick"/></svg>벽돌깨기</button>
+        <button class="gp-btn on" data-game="card" onclick="selectGame('card')"><svg class="ic"><use href="#i-card"/></svg>단어 카드</button>
+        <button class="gp-btn" data-game="brick" onclick="selectGame('brick')"><svg class="ic"><use href="#i-brick"/></svg>벽돌깨기</button>
         <button class="gp-btn" data-game="rain" onclick="selectGame('rain')"><svg class="ic"><use href="#i-rain"/></svg>글자잡기</button>
-        <button class="gp-btn" data-game="gacha" onclick="selectGame('gacha')"><svg class="ic"><use href="#i-spark"/></svg>단어 가챠</button>
+        <button class="gp-btn" data-game="gacha" onclick="selectGame('gacha')"><svg class="ic"><use href="#i-spark"/></svg>단어 뽑기</button>
       </div>
-      <p class="hint" id="gameHint">벽돌에 적힌 글자를 <b>타자로 치면</b> 공이 날아가 벽돌을 깨요! 진도에서 켠 음소로 만든 글자만 나와요. 시간제한은 없으니 <b>천천히 소리 내어 읽고</b> 쳐보세요.</p>
+      <p class="hint" id="gameHint">글자가 보이는 동안 <b>소리 내어 읽어요.</b> 글자가 사라지면 카드를 <b>누른 뒤 칸을 누르거나, 끌어다 놓아요.</b> 놓은 카드를 다시 누르면 제자리로 돌아가요.</p>
       <div class="segrow" id="rainSpeedRow" style="display:none;margin:0 0 14px">
         <span style="font-size:12px;font-weight:800;color:var(--muted);align-self:center;margin-right:6px">속도</span>
         <div class="seg">
@@ -779,7 +873,42 @@
           <button class="seg-btn" data-spd="3" onclick="setRainSpeed(3)">3단계·빠름</button>
         </div>
       </div>
-      <div class="game-top">
+      <div id="cardGame">
+        <div class="wc-opts">
+          <div class="wc-opt"><span class="wc-opt-label">글자</span>
+            <div class="seg" id="wcLevelSeg"><button class="seg-btn on" data-v="1" onclick="wcSet('level',1)">받침 없는 글자</button><button class="seg-btn" data-v="2" onclick="wcSet('level',2)">받침 있는 글자</button><button class="seg-btn" data-v="3" onclick="wcSet('level',3)">겹모음까지</button></div></div>
+          <div class="wc-opt"><span class="wc-opt-label">보여주는 시간</span>
+            <div class="seg" id="wcShowSeg"><button class="seg-btn on" data-v="5" onclick="wcSet('showSec',5)">5초</button><button class="seg-btn" data-v="3" onclick="wcSet('showSec',3)">3초</button><button class="seg-btn" data-v="2" onclick="wcSet('showSec',2)">2초</button></div></div>
+          <div class="wc-opt"><span class="wc-opt-label">만드는 시간</span>
+            <div class="seg" id="wcBuildSeg"><button class="seg-btn on" data-v="0" onclick="wcSet('buildSec',0)">제한 없음</button><button class="seg-btn" data-v="20" onclick="wcSet('buildSec',20)">20초</button><button class="seg-btn" data-v="10" onclick="wcSet('buildSec',10)">10초</button></div></div>
+        </div>
+        <div class="wc-top">
+          <p class="hint" id="wcBuildHint">시간제한 없이 천천히 만들어요.</p>
+          <div class="game-stats">
+            <span>별 <b id="wcStar">0</b></span>
+            <span>만든 글자 <b id="wcDone">0</b></span>
+            <span>한 번에 <b id="wcFirst">0</b></span>
+            <span>다시 보기 <b id="wcPeek">0</b></span>
+          </div>
+        </div>
+        <div class="wc-stage" id="wcStage">
+          <div class="wc-msg" id="wcMsg" aria-live="polite"></div>
+          <div class="wc-bar idle" id="wcBar"><span class="wc-bar-cap" id="wcBarCap"></span><i id="wcBarFill"></i></div>
+          <div class="wc-play">
+            <div class="wc-box" id="wcBox"></div>
+            <div class="wc-side">
+              <div class="wc-tray" id="wcTray"></div>
+              <div class="wc-actions" id="wcActions"></div>
+            </div>
+          </div>
+        </div>
+        <div class="wc-logbox">
+          <div class="wc-log-head">헷갈린 자모 <span class="card-sub">선생님용 · 새로고침하면 지워져요</span><button class="mini-btn" onclick="wcClearLog()">기록 지우기</button></div>
+          <ul class="wc-log" id="wcLog"></ul>
+        </div>
+      </div>
+
+      <div class="game-top" id="gameTop" style="display:none">
         <div class="seg">
           <button class="seg-btn on" data-diff="syl" onclick="setDiff('syl')">한 글자</button>
           <button class="seg-btn" data-diff="word2" onclick="setDiff('word2')">두 글자</button>
@@ -792,9 +921,9 @@
           <span id="bestStat" style="display:none">최고 <b id="gBest">0</b></span>
         </div>
       </div>
-      <p class="hint" id="diffHint" style="margin:0 0 12px"><b>한 글자·두 글자·세 글자</b>는 나오는 낱말의 글자 수예요. 두·세 글자는 <b>진도 설정</b>에서 켠 글자를 조합해 만들어서, 실제 낱말이 아닐 수도 있어요.</p>
+      <p class="hint" id="diffHint" style="margin:0 0 12px;display:none"><b>한 글자·두 글자·세 글자</b>는 나오는 낱말의 글자 수예요. 두·세 글자는 <b>진도 설정</b>에서 켠 글자를 조합해 만들어서, 실제 낱말이 아닐 수도 있어요.</p>
 
-      <div id="brickGame">
+      <div id="brickGame" style="display:none">
         <div class="arena" id="gameArena">
           <div class="bricks" id="brickGrid"></div>
           <div class="ball" id="gameBall"></div>
@@ -831,7 +960,7 @@
       </div>
 
       <div class="game-input-row">
-        <input id="gameInput" type="text" placeholder="글자를 입력하세요" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input id="gameInput" type="text" placeholder="글자를 입력하세요" autocomplete="off" autocapitalize="off" spellcheck="false" style="display:none">
         <button class="mini-btn" id="pauseBtn" style="display:none" onclick="togglePause()">⏸️ 일시정지</button>
         <button class="mini-btn" onclick="restartGame()"><svg class="ic"><use href="#i-reset"/></svg>다시</button>
       </div>
@@ -1110,13 +1239,13 @@ function trialRandDone(){
   openInfo('오늘의 무료 체험 '+TRIAL_RAND_MAX+'회를 모두 사용했어요!', '한글놀이가 선생님의 읽기 중재에 도움이 될 것 같으신가요?<br>내일 다시 무료로 이용하실 수 있어요.<br><br>더 다양한 음절 수준에서 제한 없이 연습하고 싶으시다면 전체 이용권을 이용해 보세요.<br><br><a href="https://sososoop.com/hangul#plans" target="_blank" rel="noopener" >전체 이용권 살펴보기 →</a>');
 }
 function trialGachaDone(){
-  openInfo('오늘의 무료 뽑기 '+TRIAL_GACHA_MAX+'번을 모두 사용했어요!', '내일 다시 무료로 뽑을 수 있어요.<br><br>정식판에서는 단어 가챠를 <b>횟수 제한 없이</b>, 두 글자·세 글자 낱말까지 쓸 수 있고 아이별 <b>단어 카드 모음</b>도 따로 모을 수 있어요.<br><br><a href="https://sososoop.com/hangul#plans" target="_blank" rel="noopener" >전체 이용권 살펴보기 →</a>');
+  openInfo('오늘의 무료 뽑기 '+TRIAL_GACHA_MAX+'번을 모두 사용했어요!', '내일 다시 무료로 뽑을 수 있어요.<br><br>정식판에서는 단어 뽑기를 <b>횟수 제한 없이</b>, 두 글자·세 글자 낱말까지 쓸 수 있고 아이별 <b>단어 카드 모음</b>도 따로 모을 수 있어요.<br><br><a href="https://sososoop.com/hangul#plans" target="_blank" rel="noopener" >전체 이용권 살펴보기 →</a>');
 }
 function trialGameLock(){
   openInfo('2~3음절 읽기 게임도 활용해 보세요!', '정식판에서는 아동의 읽기 수준에 맞춰 1~3음절 게임을 자유롭게 사용할 수 있어요.<br><br><a href="https://sososoop.com/hangul" target="_blank" rel="noopener" >정식판 기능 살펴보기 →</a>');
 }
 function trialLock(what){
-  openInfo('🔒 정식판 기능이에요', '<b>'+what+'</b>은(는) 정식판에서 쓸 수 있어요.<br><br>정식판에는 자료를 개수 제한 없이 만들기(최대 100개) · 넓은 단어 범위 · 두 글자·세 글자 게임 · 랜덤 글자·단어 가챠 무제한 · 글씨연습장 인쇄 · 아동별 프로필 · 가정과제 링크가 모두 들어 있어요.<br><br><a href="https://sososoop.com/hangul" target="_blank" rel="noopener" >한글놀이 정식판 보기 →</a>');
+  openInfo('🔒 정식판 기능이에요', '<b>'+what+'</b>은(는) 정식판에서 쓸 수 있어요.<br><br>정식판에는 자료를 개수 제한 없이 만들기(최대 100개) · 넓은 단어 범위 · 두 글자·세 글자 게임 · 단어 카드 모든 단계 · 랜덤 글자·단어 뽑기 무제한 ·글씨연습장 인쇄 · 아동별 프로필 · 가정과제 링크가 모두 들어 있어요.<br><br><a href="https://sososoop.com/hangul" target="_blank" rel="noopener" >한글놀이 정식판 보기 →</a>');
 }
 function applyTrialUI(){
   if(!TRIAL) return;
@@ -1133,6 +1262,8 @@ function applyTrialUI(){
   renderTrialRand();
   // 게임: 벽돌깨기·글자잡기 모두 한 글자만
   document.querySelectorAll('[data-diff="word2"],[data-diff="word3"]').forEach(b=>b.textContent+=' 🔒');
+  // 단어 카드: 받침 없는 글자 단계만
+  document.querySelectorAll('#wcLevelSeg [data-v="2"],#wcLevelSeg [data-v="3"]').forEach(b=>b.textContent+=' 🔒');
   // 프로필 추가·내보내기·가져오기, 가정과제 링크
   document.querySelectorAll('.profile-bar .mini-btn').forEach(b=>{ if(/추가|내보내기|가져오기/.test(b.textContent)){ b.textContent+=' 🔒'; b.classList.add('locked-feat'); } });
   const hw=document.querySelector('button[onclick="makeHwLink()"]'); if(hw){ hw.textContent+=' 🔒'; hw.classList.add('locked-feat'); }
@@ -1164,7 +1295,7 @@ function enabledSet(kind){   // 생성·문장 필터가 글자마다 부르므�
 function onProgressChanged(){
   progVersion++;
   syllables.forEach(s=>{ if(s.cho!=null && !enabledSet('cho').has(s.cho)) s.cho=null; if(s.jung!=null && !enabledSet('jung').has(s.jung)) s.jung=null; if(s.jong && !enabledSet('jong').has(s.jong)) s.jong=0; });
-  gBricks=[]; gGen++; stopRain(); gachaCur=null; gachaCap=null; gachaBusy=false;
+  gBricks=[]; gGen++; stopRain(); gachaCur=null; gachaCap=null; gachaBusy=false; wcStop();
 }
 
 function newProfile(name){
@@ -1294,7 +1425,7 @@ function switchMode(m){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('#modeswitch button').forEach(b=>b.classList.remove('on'));
 /*@cut home*/
-  if(m!=='game') stopRain();
+  if(m!=='game'){ stopRain(); wcStop(); }
 /*@end*/
   if(m==='play'){ playPanel.classList.add('on'); tabPlay.classList.add('on'); renderZones(); renderBoard(); }
 /*@cut home*/
@@ -2106,7 +2237,7 @@ function closeInfoModal(){ document.getElementById('infoModal').classList.remove
    ========================================================= */
 let gScore=0, gCombo=0, gStage=0, gDiff='syl', gBricks=[];
 let gGen=0;   // 판 세대 — 다시·전환 뒤 남은 타이머가 새 판을 건드리지 않게
-let currentGame='brick';
+let currentGame='card';   // 가장 쉬운 단어 카드부터
 const BRICK_COLORS=['--cho','--jung','--jong','--tint4','--tint5'];
 let rainItems=[], rainRAF=null, rainActive=false, rainLives=3, lastSpawn=0, rainPaused=false, rainLast=0;
 const RAIN_SPEEDS={1:0.35, 2:0.5, 3:0.7};   // 60Hz 한 프레임당 px — 화면 주사율과 상관없이 같은 속도가 되게 시간으로 환산해 씀
@@ -2208,6 +2339,7 @@ function handleBrick(composing){
   if(!isPrefix){ gCombo=0; renderGStats(); flashWrong(); sfxWrong(); gi.value=''; }
 }
 function startGameTab(){
+  if(currentGame==='card'){ wcRender(); return; }
   if(currentGame==='gacha'){ renderGStats(); gachaRenderShow(); gachaRenderBook(); return; }
   if(currentGame==='rain'){ if(!rainActive) startRain(); else focusInput(); }
   else if(!gBricks.length || gBricks.every(b=>b.broken)){ newStage(); }
@@ -2237,7 +2369,10 @@ function burst(arena, cx, cy, colorVar){
 }
 function selectGame(g){
   currentGame=g;
-  document.querySelectorAll('.gp-btn').forEach(b=>b.classList.toggle('on', b.dataset.game===g));
+  document.querySelectorAll('#gamePanel .gp-btn').forEach(b=>b.classList.toggle('on', b.dataset.game===g));
+  document.getElementById('cardGame').style.display  = g==='card'?'':'none';
+  document.getElementById('gameTop').style.display   = g==='card'?'none':'';
+  document.getElementById('diffHint').style.display  = g==='card'?'none':'';
   document.getElementById('brickGame').style.display = g==='brick'?'':'none';
   document.getElementById('rainGame').style.display  = g==='rain'?'':'none';
   document.getElementById('gachaGame').style.display = g==='gacha'?'':'none';
@@ -2245,12 +2380,14 @@ function selectGame(g){
   document.getElementById('bestStat').style.display   = g==='rain'?'':'none';
   document.getElementById('rainSpeedRow').style.display = g==='rain'?'':'none';
   document.getElementById('gThirdLabel').textContent = g==='brick'?'깬 판':g==='gacha'?'모은 카드':'생명';
-  // 글자잡기: 모바일(터치)에선 타자 입력창 숨김+글자 터치, PC에선 타자 · 가챠는 소리 내어 읽기라 입력창 없음
-  document.getElementById('gameInput').style.display = ((g==='rain' && IS_TOUCH) || g==='gacha') ? 'none' : '';
+  // 글자잡기: 모바일(터치)에선 타자 입력창 숨김+글자 터치, PC에선 타자 · 단어 뽑기는 소리 내어 읽기, 단어 카드는 카드 놓기라 입력창 없음
+  document.getElementById('gameInput').style.display = ((g==='rain' && IS_TOUCH) || g==='gacha' || g==='card') ? 'none' : '';
   document.getElementById('diffHint').innerHTML = g==='gacha'
-    ? '<b>한 글자·두 글자·세 글자</b>는 뽑히는 낱말의 글자 수예요. 가챠에는 <b>진도에서 켠 글자로만 된 실제 낱말</b>만 나와요.'
+    ? '<b>한 글자·두 글자·세 글자</b>는 뽑히는 낱말의 글자 수예요. 단어 뽑기에는 <b>진도에서 켠 글자로만 된 실제 낱말</b>만 나와요.'
     : '<b>한 글자·두 글자·세 글자</b>는 나오는 낱말의 글자 수예요. 두·세 글자는 <b>진도 설정</b>에서 켠 글자를 조합해 만들어서, 실제 낱말이 아닐 수도 있어요.';
-  document.getElementById('gameHint').innerHTML = g==='gacha'
+  document.getElementById('gameHint').innerHTML = g==='card'
+    ? '글자가 보이는 동안 <b>소리 내어 읽어요.</b> 글자가 사라지면 카드를 <b>누른 뒤 칸을 누르거나, 끌어다 놓아요.</b> 놓은 카드를 다시 누르면 제자리로 돌아가요.'
+    : g==='gacha'
     ? '<b>🎰 뽑기!</b>를 누르면 캡슐에서 단어 카드가 나와요. 아이가 <b>소리 내어 또박또박 읽으면</b> 선생님이 <b>⭕ 맞았어요</b>를 눌러 주세요. 맞힌 카드는 단어 카드 모음에 모여요!'
     : g==='brick'
     ? '벽돌에 적힌 글자를 <b>타자로 치면</b> 공이 날아가 벽돌을 깨요! 시간제한은 없으니 <b>천천히 소리 내어 읽고</b> 쳐보세요.'
@@ -2258,13 +2395,16 @@ function selectGame(g){
         ? '떨어지는 <b>글자를 정확히 읽고 손가락으로 톡!</b> 눌러 잡아요. 바닥에 닿기 전에! 놓쳐도 괜찮아요 — 생명은 하트로 표시돼요.'
         : '위에서 <b>떨어지는 글자</b>를 바닥에 닿기 전에 <b>타자로 쳐서</b> 없애요! <b>마우스로 글자를 클릭해도</b> 없앨 수 있어요. 놓쳐도 괜찮아요 — 생명은 하트로 표시돼요.');
   gGen++; gScore=0; gCombo=0; gStage=0; document.getElementById('gameMsg').textContent='';
-  if(g==='gacha'){ stopRain(); gachaReset(); }
+  if(g!=='card') wcStop();
+  if(g==='card'){ stopRain(); wcRender(); }
+  else if(g==='gacha'){ stopRain(); gachaReset(); }
   else if(g==='brick'){ stopRain(); renderGStats(); newStage(); }
   else { rainLives=3; startRain(); }
 }
 function restartGame(){
   gGen++; gScore=0; gCombo=0; gStage=0; document.getElementById('gameMsg').textContent='';
-  if(currentGame==='gacha'){ gachaReset(); }
+  if(currentGame==='card'){ wcRestart(); }
+  else if(currentGame==='gacha'){ gachaReset(); }
   else if(currentGame==='brick'){ renderGStats(); newStage(); }
   else { rainLives=3; startRain(); }
 }
@@ -2337,7 +2477,310 @@ function handleRain(composing){
   if(!isPrefix){ gCombo=0; renderGStats(); flashWrong(); sfxWrong(); gi.value=''; }
 }
 /* =========================================================
-   단어 가챠 — 진도에서 켠 글자로만 된 실제 낱말을 캡슐로 뽑고,
+   단어 카드 — 엘코닌 칸에 글자를 잠깐(5·3·2초) 보여 주고, 사라지면 자모 카드로 똑같이 만든다.
+   보기 카드 = 정답 자모 전부 + 헷갈리는 자모(진도에서 켠 것만). 같은 자모가 두 번 필요하면 두 장(각 → ㄱ·ㄱ).
+   쓴 카드는 보기에서 빠지고, 칸의 카드를 누르면 돌아온다. 만드는 시간은 넘겨도 실패가 아님(시간 안이면 별 +1).
+   체험판은 받침 없는 글자 단계만(단계 선택 코드는 @cut trial). 상태는 var — onProgressChanged가 먼저 불릴 수 있어서
+   ========================================================= */
+var WC=null;
+var WC_CONF_C={'ㄱ':'ㅋㄲㄴㄷ','ㄲ':'ㄱㅋ','ㄴ':'ㄹㄷㄱ','ㄷ':'ㅌㄸㄹㄴ','ㄸ':'ㄷㅌ','ㄹ':'ㄴㄷㅌ','ㅁ':'ㅂㅇㅍ','ㅂ':'ㅍㅃㅁ','ㅃ':'ㅂㅍ','ㅅ':'ㅆㅈㅊ','ㅆ':'ㅅㅈ',
+  'ㅇ':'ㅎㅁ','ㅈ':'ㅊㅉㅅ','ㅉ':'ㅈㅊ','ㅊ':'ㅈㅅ','ㅋ':'ㄱㅌ','ㅌ':'ㄷㅋㄹ','ㅍ':'ㅂㅁ','ㅎ':'ㅇㅊ'};
+var WC_CONF_V={'ㅏ':'ㅓㅑㅣ','ㅓ':'ㅏㅕㅗ','ㅗ':'ㅜㅛㅓ','ㅜ':'ㅗㅠㅡ','ㅡ':'ㅜㅣ','ㅣ':'ㅏㅓㅡ','ㅐ':'ㅔㅏ','ㅔ':'ㅐㅓ','ㅒ':'ㅖㅐ','ㅖ':'ㅒㅔ',
+  'ㅑ':'ㅕㅏ','ㅕ':'ㅑㅓ','ㅛ':'ㅠㅗ','ㅠ':'ㅛㅜ','ㅘ':'ㅝㅗㅏ','ㅙ':'ㅞㅚㅘ','ㅚ':'ㅟㅗㅐ','ㅝ':'ㅘㅜㅓ','ㅞ':'ㅙㅝㅔ','ㅟ':'ㅚㅜㅢ','ㅢ':'ㅟㅡㅣ'};
+var WC_BLOCK=['년','놈','좆','씹','썅'];
+var WC_ZNAME={cho:'첫소리',jung:'모음',jong:'받침'};
+var wcPress=null;
+function wcState(){
+  if(!WC) WC={level:1,showSec:5,buildSec:0,phase:'idle',target:null,cards:[],sel:null,tries:0,
+    stars:0,done:0,first:0,peeks:0,log:new Map(),bad:[],nope:null,lock:false,timedOut:false,buildLeft:0,
+    msg:'',tone:'',gen:0,timer:null,barLeft:0};
+  return WC;
+}
+function wcLevel(){
+  let lv=1;
+/*@cut trial*/
+  lv=wcState().level;
+/*@end*/
+  return lv;
+}
+function wcPick(a){ return a[Math.floor(Math.random()*a.length)]; }
+// 진도에서 켠 자모(받침은 한 글자짜리만 — 겹받침은 카드 한 장으로 만들 수 없어서)
+function wcPool(){
+  const jung=enabled('jung').map(i=>JUNG[i]);
+  return {cho:enabled('cho').map(i=>CHO[i]),
+    vow:jung.filter(v=>!W_VOWELS.includes(v)), wvow:jung.filter(v=>W_VOWELS.includes(v)),
+    jong:enabled('jong').filter(j=>j && CHO.includes(JONG[j])).map(j=>JONG[j])};
+}
+function wcNewTarget(){
+  const S=wcState(), P=wcPool(), lv=wcLevel();
+  const vows=lv===3 ? P.vow.concat(P.wvow) : (P.vow.length ? P.vow : []);
+  if(!P.cho.length || !vows.length) return null;
+  for(let k=0;k<80;k++){
+    const cho=wcPick(P.cho);
+    const jung=(lv===3 && P.wvow.length && (Math.random()<.6 || !P.vow.length)) ? wcPick(P.wvow) : wcPick(vows);
+    const jong=(lv>1 && P.jong.length && Math.random()<.75) ? wcPick(P.jong) : '';
+    const ch=composeSyl(CHO.indexOf(cho),JUNG.indexOf(jung),jong?JONG.indexOf(jong):0);
+    if(WC_BLOCK.includes(ch) || (S.target && S.target.ch===ch && k<40)) continue;
+    return {cho,jung,jong,ch};
+  }
+  return null;
+}
+// 정답 자모마다 가장 헷갈리는 것부터 n개 (진도에서 켠 것 안에서)
+function wcDistract(answers,conf,pool,n){
+  const ok=x=>pool.includes(x) && !answers.includes(x), out=[];
+  const add=x=>{ if(x && out.length<n && ok(x) && !out.includes(x)) out.push(x); };
+  shuffle(answers).forEach(a=>add([...(conf[a]||'')].find(ok)));
+  shuffle(answers.flatMap(a=>[...(conf[a]||'')])).forEach(add);
+  shuffle(pool).forEach(add);
+  return out;
+}
+function wcBuildCards(t){
+  const P=wcPool(), lv=wcLevel();
+  const consAns=[t.cho].concat(t.jong?[t.jong]:[]);
+  const consTotal=lv===1?3:4;   // 받침이 있든 없든 자음 장수를 같게 — 장수가 받침 힌트가 되지 않게
+  const cpool=[...new Set(P.cho.concat(P.jong))];
+  const cons=shuffle(consAns.concat(wcDistract([...new Set(consAns)],WC_CONF_C,cpool,consTotal-consAns.length)));
+  const vpool=lv===3 ? P.vow.concat(P.wvow) : P.vow;
+  const vows=shuffle([t.jung].concat(wcDistract([t.jung],WC_CONF_V,vpool,2)));
+  return cons.map(ch=>({ch,type:'c'})).concat(vows.map(ch=>({ch,type:'v'}))).map((c,id)=>Object.assign(c,{id,zone:null}));
+}
+function wcIn(z){ return wcState().cards.find(c=>c.zone===z); }
+function wcFits(c,z){ return (c.type==='v')===(z==='jung') && !(z==='jong' && wcLevel()===1); }
+
+/* ---- 그리기 ---- */
+function wcCardHTML(c,extra){
+  const S=wcState();
+  return '<button class="wc-card '+c.type+(S.sel===c.id?' sel':'')+(extra?' '+extra:'')+'" data-id="'+c.id+'" aria-label="'+c.ch+' 카드">'+c.ch+'</button>';
+}
+function wcModel(ch,type,extra){ return '<span class="wc-card '+type+' model'+(extra?' '+extra:'')+'">'+ch+'</span>'; }
+function wcRenderBox(){
+  const S=wcState(), box=document.getElementById('wcBox'), t=S.target, showing=S.phase==='show'||S.phase==='peek', lv=wcLevel();
+  box.className='wc-box';
+  if(S.phase==='right'){ box.innerHTML='<div class="wc-merged" aria-label="'+t.ch+'">'+t.ch+'</div>'; return; }
+  const selType=S.sel!=null ? S.cards[S.sel].type : null;
+  const zone=(z,label,inner,can)=>{
+    const cls=['wc-z','wc-z-'+z];
+    if(z==='jong' && lv===1) cls.push('off');
+    if(can && S.phase==='build') cls.push('can');
+    if(S.bad.includes(z)) cls.push('bad');
+    if(S.nope===z) cls.push('nope');
+    const svg=z==='jung' ? '<svg viewBox="0 0 200 200" preserveAspectRatio="none"><polygon points="107,7 193,7 193,193 7,193 7,107 107,107" fill="none" stroke="#3b5bdb" stroke-width="3" stroke-dasharray="9 6" vector-effect="non-scaling-stroke"/></svg>' : '';
+    return '<div class="'+cls.join(' ')+'" data-z="'+z+'" role="button" tabindex="'+(S.phase==='build'?0:-1)+'" aria-label="'+label+' 칸">'+(inner?'':'<span class="wc-zl">'+label+'</span>')+svg+inner+'</div>';
+  };
+  let c='',v='',j='';
+  if(showing){
+    c=wcModel(t.cho,'c'); v=wcModel(t.jung,'v','p-'+vowelSlot(t.jung)); j=t.jong?wcModel(t.jong,'c'):'';
+  } else if(S.phase==='build'){
+    const mc=wcIn('cho'), mv=wcIn('jung'), mj=wcIn('jong');
+    c=mc?wcCardHTML(mc):''; v=mv?wcCardHTML(mv,'p-'+vowelSlot(mv.ch)):''; j=mj?wcCardHTML(mj):'';
+  }
+  box.innerHTML=zone('jung','모음',v,selType==='v')+zone('cho','첫소리',c,selType==='c')
+    +zone('jong',lv===1?'받침 없음':'받침',j,selType==='c' && lv!==1);
+}
+function wcRenderTray(){
+  const S=wcState(), tray=document.getElementById('wcTray');
+  if(S.phase==='idle'){ tray.innerHTML='<div class="wc-wait">시작을 누르면 글자가 나와요.</div>'; return; }
+  if(S.phase==='show'||S.phase==='peek'){ tray.innerHTML='<div class="wc-wait">글자가 사라지면 카드가 나와요.</div>'; return; }
+  if(S.phase==='right'){ tray.innerHTML='<div class="wc-wait">「'+S.target.ch+'」 소리 내어 한 번 더 읽어 볼까요?</div>'; return; }
+  const row=(label,type)=>'<div class="wc-row"><span class="wc-rl">'+label+'</span><div class="wc-slots">'
+    +S.cards.filter(c=>c.type===type).map(c=>c.zone?'<div class="wc-slot empty"></div>':'<div class="wc-slot">'+wcCardHTML(c)+'</div>').join('')+'</div></div>';
+  tray.innerHTML=row('자음','c')+row('모음','v');
+}
+function wcRenderActions(){
+  const S=wcState(), a=document.getElementById('wcActions'), p=S.phase;
+  if(p==='idle') a.innerHTML='<button class="wc-btn primary" data-act="start">시작</button>';
+  else if(p==='right') a.innerHTML='<button class="wc-btn primary" data-act="next">다음 글자</button>';
+  else{
+    const ready=p==='build' && wcIn('cho') && wcIn('jung') && !S.lock, dis=p!=='build' || S.lock;
+    a.innerHTML='<button class="wc-btn primary" data-act="check" '+(ready?'':'disabled')+'>다 만들었어요</button>'
+      +'<button class="wc-btn" data-act="peek" '+(dis?'disabled':'')+'>다시 보기</button>'
+      +'<button class="wc-btn" data-act="clear" '+(dis||!S.cards.some(c=>c.zone)?'disabled':'')+'>모두 되돌리기</button>';
+  }
+}
+function wcRenderStats(){
+  const S=wcState();
+  document.getElementById('wcStar').textContent=S.stars; document.getElementById('wcDone').textContent=S.done;
+  document.getElementById('wcFirst').textContent=S.first; document.getElementById('wcPeek').textContent=S.peeks;
+  const log=document.getElementById('wcLog');
+  log.innerHTML=S.log.size ? [...S.log].sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<li>'+esc(k)+(n>1?' <b>×'+n+'</b>':'')+'</li>').join('')
+    : '<li class="none">아직 없어요. 틀린 자리가 생기면 여기에 모여요.</li>';
+  document.getElementById('wcBuildHint').innerHTML=S.buildSec ? '<b>'+S.buildSec+'초</b> 안에 맞히면 별을 하나 더 받아요. 시간이 지나도 끝까지 만들 수 있어요.' : '시간제한 없이 천천히 만들어요.';
+  ['level','showSec','buildSec'].forEach(k=>{
+    const seg=document.getElementById({level:'wcLevelSeg',showSec:'wcShowSeg',buildSec:'wcBuildSeg'}[k]);
+    const cur=k==='level'?wcLevel():S[k];
+    seg.querySelectorAll('.seg-btn').forEach(b=>b.classList.toggle('on', +b.dataset.v===cur));
+  });
+}
+function wcRender(){
+  const S=wcState(), m=document.getElementById('wcMsg');
+  if(!m) return;
+  m.textContent=S.msg; m.className='wc-msg'+(S.tone?' '+S.tone:'');
+  wcRenderBox(); wcRenderTray(); wcRenderActions(); wcRenderStats();
+}
+function wcSay(msg,tone){ const S=wcState(); S.msg=msg; S.tone=tone||''; }
+
+/* ---- 시간 막대 ---- */
+function wcStopBar(){ const S=wcState(); if(S.timer){ clearInterval(S.timer); S.timer=null; } return S.barLeft; }
+function wcHideBar(){ wcStopBar(); const b=document.getElementById('wcBar'); if(b) b.className='wc-bar idle'; }
+function wcRunBar(ms,total,kind,cap,onDone){
+  const S=wcState(); wcStopBar();
+  const bar=document.getElementById('wcBar'), fill=document.getElementById('wcBarFill'), t0=performance.now(), gen=S.gen;
+  bar.className='wc-bar'; bar.dataset.kind=kind; document.getElementById('wcBarCap').textContent=cap;
+  const step=()=>{
+    if(gen!==S.gen){ wcStopBar(); return; }
+    S.barLeft=ms-(performance.now()-t0);
+    fill.style.width=Math.max(0,S.barLeft/total*100)+'%';
+    if(S.barLeft<=0){ wcStopBar(); onDone(); }
+  };
+  step(); S.timer=setInterval(step,40);
+}
+
+/* ---- 흐름 ---- */
+// 다른 게임·메뉴로 가거나 진도가 바뀌면 판을 멈추고 처음 화면으로(점수·기록은 남김)
+function wcStop(){
+  if(!WC) return;
+  WC.gen++; wcHideBar(); wcPress=null;
+  document.querySelectorAll('.wc-card.ghost').forEach(g=>g.remove());
+  Object.assign(WC,{phase:'idle',target:null,cards:[],sel:null,bad:[],nope:null,lock:false});
+  wcSay('시작을 눌러 보세요.');
+  if(currentGame==='card') wcRender();
+}
+function wcRestart(){
+  const S=wcState(); Object.assign(S,{stars:0,done:0,first:0,peeks:0}); S.log=new Map(); wcStop(); wcRender();
+}
+function wcClearLog(){ wcState().log=new Map(); wcRenderStats(); }
+function wcSet(key,v){
+  const S=wcState();
+  if(key==='level' && v>1 && TRIAL){ trialLock('단어 카드의 받침 있는 글자·겹모음 단계'); return; }
+  S[key]=v; wcStop(); wcRender();
+}
+function wcStart(){
+  const S=wcState();
+  S.gen++;
+  const t=wcNewTarget();
+  if(!t){ S.phase='idle'; wcSay(wcPool().cho.length ? '⚙️ 진도에서 모음을 먼저 켜 주세요!' : '⚙️ 진도에서 초성과 모음을 먼저 켜 주세요!','bad'); wcRender(); return; }
+  S.target=t; S.cards=wcBuildCards(t); S.sel=null; S.tries=0; S.timedOut=false; S.buildLeft=S.buildSec*1000; S.bad=[]; S.lock=false;
+  wcShow(false);
+}
+function wcShow(peek){
+  const S=wcState();
+  if(peek){ if(S.buildSec && !S.timedOut) S.buildLeft=wcStopBar(); S.peeks++; }
+  S.phase=peek?'peek':'show'; S.sel=null;
+  wcSay(wcLevel()>1 && !wcPool().jong.length ? '잘 보고 소리 내어 읽어요. (진도에 받침이 꺼져 있어요)' : '잘 보고 소리 내어 읽어요.');
+  wcRender();
+  wcRunBar(S.showSec*1000,S.showSec*1000,'show','보는 시간',wcEnterBuild);
+}
+function wcBuildTimeUp(){ const S=wcState(); S.timedOut=true; S.buildLeft=0; wcHideBar(); if(S.tone!=='bad') wcSay('천천히 해도 괜찮아요. 끝까지 만들어 봐요.'); wcRender(); }
+function wcEnterBuild(){
+  const S=wcState();
+  S.phase='build'; S.lock=false; wcSay('똑같이 만들어 보세요.'); wcRender();
+  if(S.buildSec && !S.timedOut) wcRunBar(S.buildLeft,S.buildSec*1000,'build','만드는 시간',wcBuildTimeUp);
+  else wcHideBar();
+}
+function wcPlace(id,z){
+  const S=wcState(), c=S.cards[id];
+  if(!wcFits(c,z)){
+    S.nope=z; wcSay(z==='jong' && wcLevel()===1 ? '받침이 없는 글자예요.' : c.type==='v' ? '모음은 모음 칸에 놓아요.' : '자음은 첫소리나 받침 칸에 놓아요.','bad');
+    sfxWrong(); wcRender();
+    const gen=S.gen; setTimeout(()=>{ if(gen!==S.gen) return; S.nope=null; wcRender(); },380); return;
+  }
+  const old=wcIn(z); if(old) old.zone=null;
+  c.zone=z; S.sel=null; if(S.tone==='bad') wcSay('똑같이 만들어 보세요.');
+  tone(520,0.06,'triangle',0.12,0); wcRender();
+}
+function wcTapCard(id){
+  const S=wcState(), c=S.cards[id];
+  if(c.zone){ if(S.sel!=null && S.sel!==id) wcPlace(S.sel,c.zone); else { c.zone=null; S.sel=null; wcRender(); } return; }
+  S.sel=S.sel===id?null:id; wcRender();
+}
+function wcTapZone(z){ const S=wcState(); if(S.sel!=null) wcPlace(S.sel,z); }
+function wcCheck(){
+  const S=wcState(), t=S.target, got={cho:wcIn('cho'),jung:wcIn('jung'),jong:wcIn('jong')};
+  const bad=['cho','jung','jong'].filter(z=>(got[z]?got[z].ch:'')!==t[z]);
+  if(S.buildSec && !S.timedOut) S.buildLeft=wcStopBar();
+  const gen=S.gen;
+  if(!bad.length){
+    S.lock=true; S.sel=null; wcHideBar(); wcRender(); document.getElementById('wcBox').classList.add('merge');
+    setTimeout(()=>{
+      if(gen!==S.gen) return;
+      const bonus=S.buildSec && !S.timedOut ? 1 : 0;
+      S.stars+=1+bonus; S.done++; if(!S.tries) S.first++;
+      S.phase='right'; S.lock=false; wcSay(bonus?'딱 맞아요! 시간 안에 만들어서 별 두 개!':'딱 맞아요!','good'); sfxWin(); wcRender();
+    },260);
+    return;
+  }
+  S.tries++;
+  bad.forEach(z=>{
+    const key=!got[z] ? WC_ZNAME[z]+' '+t[z]+' 빠뜨림' : !t[z] ? '받침 없는 글자에 '+got[z].ch : WC_ZNAME[z]+' '+t[z]+' 자리에 '+got[z].ch;
+    S.log.set(key,(S.log.get(key)||0)+1);
+  });
+  S.bad=bad; S.lock=true; S.sel=null; wcSay('아쉬워요. 빨간 칸을 다시 만들어 봐요.','bad'); sfxWrong(); wcRender();
+  setTimeout(()=>{
+    if(gen!==S.gen) return;
+    bad.forEach(z=>{ const c=wcIn(z); if(c) c.zone=null; });
+    S.bad=[]; S.lock=false; wcSay('빨간 칸만 다시 놓아 보세요. 생각이 안 나면 「다시 보기」를 눌러요.','bad'); wcRender();
+    if(S.buildSec && !S.timedOut) wcRunBar(S.buildLeft,S.buildSec*1000,'build','만드는 시간',wcBuildTimeUp);
+  },900);
+}
+
+/* ---- 누르기·끌기 ---- */
+(function wcWire(){
+  const stage=document.getElementById('wcStage'), actions=document.getElementById('wcActions');
+  if(!stage) return;
+  actions.addEventListener('click',e=>{
+    const b=e.target.closest('[data-act]'); if(!b || b.disabled) return;
+    const S=wcState();
+    ({start:wcStart, next:wcStart, check:wcCheck, peek:()=>wcShow(true),
+      clear:()=>{ S.cards.forEach(c=>c.zone=null); S.sel=null; wcRender(); }})[b.dataset.act]();
+  });
+  stage.addEventListener('pointerdown',e=>{
+    const S=wcState();
+    if(S.phase!=='build' || S.lock) return;
+    const card=e.target.closest('.wc-card[data-id]'), zone=e.target.closest('[data-z]');
+    if(!card && !zone) return;
+    wcPress={id:card?+card.dataset.id:null, z:zone?zone.dataset.z:null, x:e.clientX, y:e.clientY, moved:false, ghost:null, el:card};
+  });
+  document.addEventListener('pointermove',e=>{
+    const p=wcPress; if(!p || p.id==null) return;
+    if(!p.moved){
+      if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<8) return;
+      p.moved=true;
+      const r=p.el.getBoundingClientRect(), g=p.el.cloneNode(true), c=wcState().cards[p.id];
+      g.className='wc-card '+c.type+' ghost'; g.removeAttribute('data-id');
+      g.style.width=r.width+'px'; g.style.height=r.height+'px'; g.style.fontSize=getComputedStyle(p.el).fontSize;
+      p.w=r.width; p.h=r.height; p.ghost=g; document.body.appendChild(g);
+      p.el.classList.add('dragging');
+      document.querySelectorAll('#wcBox [data-z]').forEach(z=>z.classList.toggle('can', wcFits(c,z.dataset.z)));
+    }
+    p.ghost.style.transform='translate('+(e.clientX-p.w/2)+'px,'+(e.clientY-p.h/2)+'px)';
+  });
+  const end=(e,cancel)=>{
+    const p=wcPress; if(!p) return;
+    wcPress=null;
+    const S=wcState();
+    if(p.moved){
+      p.ghost.remove();
+      const el=cancel?null:document.elementFromPoint(e.clientX,e.clientY);
+      const z=el && el.closest('#wcBox [data-z]');
+      if(z && S.phase==='build' && !S.lock) wcPlace(p.id,z.dataset.z);
+      else { if(el && el.closest('#wcTray') && S.cards[p.id]) S.cards[p.id].zone=null; S.sel=null; wcRender(); }
+    } else if(!cancel){
+      if(p.id!=null) wcTapCard(p.id); else if(p.z) wcTapZone(p.z);
+    }
+  };
+  document.addEventListener('pointerup',e=>end(e,false));
+  document.addEventListener('pointercancel',e=>end(e,true));
+  stage.addEventListener('keydown',e=>{
+    if(e.key!=='Enter' && e.key!==' ') return;
+    const S=wcState(); if(S.phase!=='build' || S.lock) return;
+    const card=e.target.closest('.wc-card[data-id]'), zone=e.target.closest('[data-z]');
+    if(card){ e.preventDefault(); wcTapCard(+card.dataset.id); } else if(zone){ e.preventDefault(); wcTapZone(zone.dataset.z); }
+  });
+  wcSay('시작을 눌러 보세요.');
+})();
+
+/* =========================================================
+   단어 뽑기(코드 이름 gacha) — 진도에서 켠 글자로만 된 실제 낱말을 캡슐로 뽑고,
    아이가 소리 내어 읽으면 선생님이 ⭕/🔁로 판정. 맞힌 카드는 프로필별 도감(localStorage)에 모인다.
    상태는 var — onProgressChanged가 이 코드보다 먼저(프로필 불러올 때) 불릴 수 있어서
    ========================================================= */
