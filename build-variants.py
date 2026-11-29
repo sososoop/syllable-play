@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """한글놀이 index.html 하나로 세 가지 파일을 만든다.
 
-  full  정식판(소소숲 /hangul/app, 로그인+이용권)   — 모든 구간 그대로
+  full  정식판(소소숲 /hangul/app, 로그인+이용권)   — @cut full 구간만 뺌(사이트 안 머리줄 로고 등)
   trial 체험판(hangul.sososoop.com)                 — @cut trial 구간을 뺌 + window.__TRIAL__
   home  보호자용(소소숲 /hangul/home, 공개)          — @cut home 구간을 뺌 + window.__HW_ONLY__
 
 표시는 한 줄을 통째로 차지해야 한다(겹쳐 써도 됨):
-  /*@cut trial home*/ … /*@end*/      (JS·CSS)
+  /*@cut trial home*/ … /*@end*/      (JS·CSS)  — full(정식판)도 쓸 수 있다: 예) <!--@cut full home--> 는 체험판에만 남김
   <!--@cut home--> … <!--@end-->       (HTML)
 
 체험판·보호자용은 화면에서 잠그는 것만으로는 코드가 그대로 내려가서 누구나 정식판을 꺼내 쓸 수 있었다
@@ -23,7 +23,7 @@ SRC = HERE / 'index.html'
 VARIANTS = ('full', 'trial', 'home')
 FLAGS = {'trial': '__TRIAL__', 'home': '__HW_ONLY__'}
 
-CUT = re.compile(r'^\s*(?:/\*|<!--)@cut((?:\s+(?:trial|home))+)\s*(?:\*/|-->)\s*$')
+CUT = re.compile(r'^\s*(?:/\*|<!--)@cut((?:\s+(?:full|trial|home))+)\s*(?:\*/|-->)\s*$')
 END = re.compile(r'^\s*(?:/\*|<!--)@end\s*(?:\*/|-->)\s*$')
 ANY_MARK = re.compile(r'@(?:cut|end)\b')
 
