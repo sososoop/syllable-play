@@ -30,7 +30,7 @@ ANY_MARK = re.compile(r'@(?:cut|end)\b')
 # 빠진 게 맞는지 확인하는 표지 — 이 이름이 남아 있으면 빌드를 멈춘다
 MUST_NOT_CONTAIN = {
     # DEX_ANIMAL 등: 정식판 전용 그림 도감 주제 자료(이름 목록) — 체험판에는 공룡만
-    'trial': ['function encodeHw', 'exportedAt:', 'openNameModal(\'새 프로필', 'const DEX_ANIMAL',
+    'trial': ['function encodeHw', 'exportedAt:', 'openNameModal(\'새 프로필', 'const DEX_ANIMAL', 'const DEX_VEHICLE',
               'lv=wcState().level'],   # 단어 카드: 체험판은 받침 없는 글자 단계만
     'home': ['function encodeHw', 'function generate(', 'function genPairs', 'function genSentencesOnline',
              'function newStage', 'function exportProfiles', 'function importProfiles', 'SENT_BLOCK',
