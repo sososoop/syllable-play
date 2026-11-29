@@ -6,15 +6,15 @@
 <title>한글놀이</title>
 <style>
   /* 소소숲 기본 디자인(센터 대시보드) — 2026-10-23 전면 교체.
-     #fffdf7 모눈 종이, #1a1a1a 2px 테두리, 직각, 파랑 #3b5bdb 강조, 민트 #12b5a5 보조, 진녹색 상단 바 #141e10.
+     #fffdf7 모눈 종이, #1a1a1a 2px 테두리, 직각, 딥그린 #044c2e 강조(11-30, 전엔 파랑 #3b5bdb), 민트 #12b5a5 보조, 진녹색 상단 바 #141e10.
      키트: ~/클로드/소소숲_기본디자인. 밝은 화면만(다크 모드 없음). */
   :root{
     --ink:#1a1a1a;--muted:#6b7280;--paper:#fffdf7;--white:#fff;--hair:#1a1a1a22;--grid:#1a1a1a0b;
-    --blue:#3b5bdb;--blue-dark:#2f49b0;--teal:#12b5a5;--teal-dark:#0e9488;--mint:#e1f6f2;
+    --blue:#044c2e;--blue-dark:#033a23;--teal:#12b5a5;--teal-dark:#0e9488;--mint:#e1f6f2;
     --nav:#141e10;--nav-ink:#f5f0e8;--nav-dim:#c0c7b7;--text:#61666c;--soft-shadow:#dddccf;
     --surface-2:#f4f2ea;--surface-3:#e7e4d8;--ink-2:#4b5652;--line-2:#1a1a1a44;
     --good:#0b7f74;--warn:#9a6700;--serious:#c2410c;--crit:#d42a20;
-    --good-soft:#e1f6f2;--warn-soft:#fff4d6;--serious-soft:#ffeadf;--crit-soft:#fde6e4;--info-soft:#e8edff;
+    --good-soft:#e1f6f2;--warn-soft:#fff4d6;--serious-soft:#ffeadf;--crit-soft:#fde6e4;--info-soft:#e2eee7;
     /* 음소 색: 초성 파랑 · 중성 민트 · 종성 주황 (대시보드 계열 s1·s2·s3의 연한 색) */
     --cho:#d0dbff;--jung:#c3eee6;--jong:#ffdcc6;--tint4:#fff1c2;--tint5:#fff;
     --edge:1.5px;  /* 테두리 굵기(2026-11-29 얇게, 소소숲 사이트와 같게). 2px로 되돌리려면 이 값만 */
@@ -438,7 +438,7 @@
   .gm-out.pop .gm-flap{transform:perspective(160px) rotateX(75deg)}
   .gm-prize{position:absolute;left:50%;bottom:6px;width:58px;height:58px;margin-left:-29px;padding:0;z-index:2;border:var(--edge) solid var(--ink);border-radius:50%;cursor:pointer;
     background:linear-gradient(var(--c) 46%,var(--ink) 46% 54%,#fff 54%);animation:prizeIn .6s cubic-bezier(.3,1.6,.5,1),prizeWiggle 1.4s ease-in-out .7s infinite}
-  .gm-prize.r2{box-shadow:0 0 12px 3px #3b5bdb99}
+  .gm-prize.r2{box-shadow:0 0 12px 3px #044c2e99}
   .gm-prize.r3{box-shadow:0 0 0 3px #ffd43b,0 0 18px 6px #ffd43bcc}
   .gm-prize.taken{animation:prizeTake .3s ease-in forwards}
   @keyframes prizeIn{0%{transform:translateY(-64px) scale(.3) rotate(-140deg);opacity:0}50%{opacity:1}100%{transform:none}}
@@ -457,7 +457,7 @@
   .gacha-capsule{position:relative;z-index:1;width:124px;height:124px;padding:0;border:var(--edge) solid var(--ink);border-radius:50%;cursor:pointer;touch-action:manipulation;
     background:linear-gradient(var(--c) 46%,var(--ink) 46% 54%,#fff 54%);box-shadow:4px 4px 0 var(--soft-shadow);
     animation:capIn .5s cubic-bezier(.3,1.5,.6,1),capWobble 1.4s ease-in-out .5s infinite}
-  .gacha-capsule.r2{box-shadow:4px 4px 0 var(--soft-shadow),0 0 22px 6px #3b5bdb66}
+  .gacha-capsule.r2{box-shadow:4px 4px 0 var(--soft-shadow),0 0 22px 6px #044c2e66}
   .gacha-capsule.r3{box-shadow:4px 4px 0 var(--soft-shadow),0 0 0 4px #ffd43b,0 0 30px 10px #ffd43bbb}
   .gacha-capsule.open{animation:capOpen .3s forwards}
   @keyframes capIn{from{transform:translate(-140px,60px) scale(.3) rotate(-220deg);opacity:0}to{transform:none;opacity:1}}
@@ -2569,7 +2569,7 @@ function wcRenderBox(){
     if(can && S.phase==='build') cls.push('can');
     if(S.bad.includes(z)) cls.push('bad');
     if(S.nope===z) cls.push('nope');
-    const svg=z==='jung' ? '<svg viewBox="0 0 200 200" preserveAspectRatio="none"><polygon points="107,7 193,7 193,193 7,193 7,107 107,107" fill="none" stroke="#3b5bdb" stroke-width="3" stroke-dasharray="9 6" vector-effect="non-scaling-stroke"/></svg>' : '';
+    const svg=z==='jung' ? '<svg viewBox="0 0 200 200" preserveAspectRatio="none"><polygon points="107,7 193,7 193,193 7,193 7,107 107,107" fill="none" stroke="#044c2e" stroke-width="3" stroke-dasharray="9 6" vector-effect="non-scaling-stroke"/></svg>' : '';
     return '<div class="'+cls.join(' ')+'" data-z="'+z+'" role="button" tabindex="'+(S.phase==='build'?0:-1)+'" aria-label="'+label+' 칸">'+(inner?'':'<span class="wc-zl">'+label+'</span>')+svg+inner+'</div>';
   };
   let c='',v='',j='';
@@ -3470,7 +3470,7 @@ const DEX=(function(){
         st.append(pic, hint, w, area, msg);
       } },
     // ② 이름 읽기
-    read:{ icon:'📖', color:'#3b5bdb', title:'② 이름 읽기',
+    read:{ icon:'📖', color:'#044c2e', title:'② 이름 읽기',
       desc:'이름을 읽어요. 맞게 읽으면 누구인지 그림이 나타나요.',
       make(t){ return take(gamePool(t), S.count).map(m=>({m, tries:0})); },
       render(q, st){
@@ -3542,7 +3542,7 @@ const DEX=(function(){
         st.append(el('p',{class:'dx-hint'},'이름 카드를 누르고 → 첫 글자가 같은 바구니를 눌러요'), bins, cards, msg);
       } },
     // ⑤ 받아쓰기 → 도감
-    dict:{ icon:'✏️', color:'#2f49b0', title:'⑤ 받아쓰기 → 도감',
+    dict:{ icon:'✏️', color:'#033a23', title:'⑤ 받아쓰기 → 도감',
       desc:'그림을 보고 선생님이 불러 주는 이름을 써요. 맞히면 도감에 들어가요! (오늘 연습했고 아직 없는 것부터)',
       make(t){
         const rec=tRec(t.id), p=gamePool(t);
@@ -3735,7 +3735,7 @@ applyTrialUI();
 const hwLocked=applyLockModeIfNeeded();
 if(!hwLocked && window.__HW_ONLY__){
   // 보호자용 주소(/hangul/home)는 가정과제 링크로만 연다
-  document.body.innerHTML='<div class="card" style="max-width:440px;margin:80px 16px;margin-inline:auto;padding:28px 24px;text-align:center"><h2 style="font-size:20px;font-weight:900;letter-spacing:-.04em;margin:0 0 10px">가정과제 링크로 들어와 주세요 🏠</h2><p style="font-size:15px;color:var(--text);line-height:1.7">이 주소는 선생님께 받은 가정과제 링크로만 열려요.<br>링크를 다시 받아 그대로 눌러 주세요.</p><p style="margin-top:20px"><a href="/hangul" style="color:#3b5bdb;font-weight:700">한글놀이 소개 보기 →</a></p></div>';
+  document.body.innerHTML='<div class="card" style="max-width:440px;margin:80px 16px;margin-inline:auto;padding:28px 24px;text-align:center"><h2 style="font-size:20px;font-weight:900;letter-spacing:-.04em;margin:0 0 10px">가정과제 링크로 들어와 주세요 🏠</h2><p style="font-size:15px;color:var(--text);line-height:1.7">이 주소는 선생님께 받은 가정과제 링크로만 열려요.<br>링크를 다시 받아 그대로 눌러 주세요.</p><p style="margin-top:20px"><a href="/hangul" style="color:#044c2e;font-weight:700">한글놀이 소개 보기 →</a></p></div>';
 /*@cut home*/
 } else if(!hwLocked){
   renderProgress();
