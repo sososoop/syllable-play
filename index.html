@@ -107,6 +107,9 @@
   .series-title{font-size:15px;font-weight:850}
   .series-count{font-size:12px;font-weight:800;color:var(--blue);border:1px solid var(--blue);background:var(--info-soft);padding:0 7px}
   .pg-grouplabel{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.06em;margin:12px 2px 6px}
+  .pg-grouphead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 2px 6px}
+  .pg-grouphead .pg-grouplabel{margin:0 4px 0 0}
+  .pg-grouphead .mini-btn{min-height:24px;padding:2px 8px;font-size:11px}
   .pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
   .pg-tile{
     position:relative;border:var(--border);border-radius:0;background:var(--white);
@@ -1482,8 +1485,17 @@ function seriesGrid(kind, groups, charFn){
   head.appendChild(allBtn); head.appendChild(noneBtn);
   wrap.appendChild(head);
   groups.forEach(g=>{
-    const lbl=document.createElement('div'); lbl.className='pg-grouplabel'; lbl.textContent=g.label;
-    wrap.appendChild(lbl);
+    const gh=document.createElement('div'); gh.className='pg-grouphead';
+    const lbl=document.createElement('span'); lbl.className='pg-grouplabel'; lbl.textContent=g.label;
+    gh.appendChild(lbl);
+    if(!g.fixed){
+      const gAll=document.createElement('button'); gAll.className='mini-btn'; gAll.textContent='모두';
+      gAll.setAttribute('aria-label',g.label+' 모두 켜기'); gAll.onclick=()=>setGroupPhonemes(kind,g.idx,true);
+      const gNone=document.createElement('button'); gNone.className='mini-btn'; gNone.textContent='해제';
+      gNone.setAttribute('aria-label',g.label+' 모두 해제'); gNone.onclick=()=>setGroupPhonemes(kind,g.idx,false);
+      gh.appendChild(gAll); gh.appendChild(gNone);
+    }
+    wrap.appendChild(gh);
     const grid=document.createElement('div'); grid.className='pg-grid';
     g.idx.forEach(i=>{
       const t=document.createElement('div');
@@ -1522,6 +1534,14 @@ function setAllSeries(kind,val){
   }else{
     p[kind] = kind==='jong' ? [0] : [];
   }
+  persistActive(); onProgressChanged();
+  renderProgGrids(); renderActiveSyls();
+}
+function setGroupPhonemes(kind,idx,val){
+  const p=activeProfile(); if(!p) return;
+  const set=new Set(p[kind]);
+  idx.forEach(i=>{ if(kind==='jong'&&i===0) return; val?set.add(i):set.delete(i); });
+  p[kind]=[...set].sort((a,b)=>a-b);
   persistActive(); onProgressChanged();
   renderProgGrids(); renderActiveSyls();
 }
