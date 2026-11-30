@@ -269,6 +269,7 @@
   .target-box .pg-tile{font-size:19px;padding:8px 0;min-height:40px}
   .target-box .pg-tile.on.off{background:repeating-linear-gradient(45deg,#a9b8f5,#a9b8f5 6px,#d6defc 6px,#d6defc 12px);color:var(--ink)}
   .target-box .pg-tile.on.off:after{color:var(--ink)}
+  .target-box .pg-grouphead{margin-top:10px}
   .src-note{font-size:12px;color:var(--muted);font-weight:600;margin-top:10px}
   /* 음절표 */
   .syl-table{border-collapse:collapse;width:100%;margin-top:8px;background:var(--white)}
@@ -1052,18 +1053,15 @@
       </div>
       <div class="target-box" id="targetBox">
         <div class="target-head">
-          <b><svg class="ic"><use href="#i-target"/></svg>집중 음소</b><span class="sub">(선택) 고른 소리가 하나라도 든 것만, 그 소리가 든 글자 비율이 높은 순으로 나와요</span>
-          <span class="seg" id="targetPosSeg" style="margin-left:auto">
-            <button class="seg-btn on" data-tpos="cho" onclick="setTargetPos('cho')">첫소리</button>
-            <button class="seg-btn" data-tpos="jong" onclick="setTargetPos('jong')">받침</button>
-            <button class="seg-btn" data-tpos="any" onclick="setTargetPos('any')">어디든</button>
-          </span>
-          <button class="mini-btn" onclick="clearTargets()">해제</button>
+          <b><svg class="ic"><use href="#i-target"/></svg>집중 음소</b><span class="sub">(선택) 고른 소리가 하나라도 든 것만, 그 소리가 든 글자 비율이 높은 순으로 나와요. 첫소리와 받침은 따로 골라요.</span>
+          <button class="mini-btn" style="margin-left:auto" onclick="clearTargets()">모두 해제</button>
         </div>
-        <div class="pg-grouplabel">자음</div>
-        <div class="pg-grid" id="tgCons"></div>
-        <div class="pg-grouplabel">모음</div>
+        <div class="pg-grouphead"><span class="pg-grouplabel">첫소리</span><button class="mini-btn" aria-label="첫소리 해제" onclick="clearTargets('cho')">해제</button></div>
+        <div class="pg-grid" id="tgCho"></div>
+        <div class="pg-grouphead"><span class="pg-grouplabel">모음</span><button class="mini-btn" aria-label="모음 해제" onclick="clearTargets('vow')">해제</button></div>
         <div class="pg-grid" id="tgVow"></div>
+        <div class="pg-grouphead"><span class="pg-grouplabel">받침</span><button class="mini-btn" aria-label="받침 해제" onclick="clearTargets('jong')">해제</button></div>
+        <div class="pg-grid" id="tgJong"></div>
       </div>
       <div class="genbtns">
         <button class="btn-gen" onclick="generate()"><svg class="ic"><use href="#i-spark"/></svg>생성</button>
@@ -1871,21 +1869,31 @@ function genNonsense(syll,batchim,count){
    집중 음소 (진도 = 읽을 수 있는 범위, 집중 음소 = 꼭 들어갈 소리)
    ========================================================= */
 const TARGET_KEY='sp.targets.v1';
-const TG={cons:new Set(), vow:new Set(), pos:'cho'};
+const TG={cho:new Set(), vow:new Set(), jong:new Set()};   // 첫소리·모음·받침을 따로 고른다
 (function loadTargets(){
   try{
     const t=JSON.parse(localStorage.getItem(TARGET_KEY)||'null');
-    if(t){ (t.cons||[]).forEach(c=>{ if(CHO.includes(c)) TG.cons.add(c); }); (t.vow||[]).forEach(v=>{ if(JUNG.includes(v)) TG.vow.add(v); }); if(['cho','jong','any'].includes(t.pos)) TG.pos=t.pos; }
+    if(!t) return;
+    const isJong=c=>!!c && JONG.includes(c);
+    if(Array.isArray(t.cons)){            // 옛 저장(자음 한 줄 + 자리 단추) → 새 모양으로
+      const pos=['cho','jong','any'].includes(t.pos)? t.pos : 'cho';
+      t.cons.forEach(c=>{ if(pos!=='jong' && CHO.includes(c)) TG.cho.add(c); if(pos!=='cho' && isJong(c)) TG.jong.add(c); });
+    }
+    (t.cho||[]).forEach(c=>{ if(CHO.includes(c)) TG.cho.add(c); });
+    (t.vow||[]).forEach(v=>{ if(JUNG.includes(v)) TG.vow.add(v); });
+    (t.jong||[]).forEach(c=>{ if(isJong(c)) TG.jong.add(c); });
   }catch(e){}
 })();
-function saveTargets(){ try{ localStorage.setItem(TARGET_KEY, JSON.stringify({cons:[...TG.cons], vow:[...TG.vow], pos:TG.pos})); }catch(e){} }
-function hasTargets(){ return TG.cons.size+TG.vow.size>0; }
-function targetLabel(){ return [...TG.cons, ...TG.vow].join('')+(TG.cons.size? (TG.pos==='cho'?' 첫소리':TG.pos==='jong'?' 받침':''):''); }
+function saveTargets(){ try{ localStorage.setItem(TARGET_KEY, JSON.stringify({cho:[...TG.cho], vow:[...TG.vow], jong:[...TG.jong]})); }catch(e){} }
+function hasTargets(){ return TG.cho.size+TG.vow.size+TG.jong.size>0; }
+function targetLabel(){
+  return [['첫소리',TG.cho],['모음',TG.vow],['받침',TG.jong]].filter(x=>x[1].size).map(x=>x[0]+' '+[...x[1]].join('')).join(', ');
+}
 function sylTargetHit(ch){
   const d=decompose(ch); if(!d) return false;
   if(TG.vow.has(JUNG[d.mi])) return true;
-  if(TG.pos!=='jong' && TG.cons.has(CHO[d.ci])) return true;
-  if(TG.pos!=='cho' && d.ji && TG.cons.has(JONG[d.ji])) return true;
+  if(TG.cho.has(CHO[d.ci])) return true;
+  if(d.ji && TG.jong.has(JONG[d.ji])) return true;
   return false;
 }
 function targetCount(text){ let n=0; for(const ch of text) if(sylTargetHit(ch)) n++; return n; }
@@ -1894,31 +1902,35 @@ function byTargetDensity(arr){
   return shuffle(arr).map(w=>({w, d:targetCount(w)/Math.max(1,sylCount(w))})).sort((a,b)=>b.d-a.d).map(x=>x.w);
 }
 function renderTargets(){
-  const off=targetsOffProgress();
-  const mk=(box,list,set)=>{
-    box.innerHTML='';
+  const off=targetsOff();
+  const mk=(id,list,set,offList)=>{
+    const box=document.getElementById(id); box.innerHTML='';
     list.forEach(c=>{
-      const t=document.createElement('div'); t.className='pg-tile'+(set.has(c)?' on':'')+(off.includes(c)?' off':''); t.textContent=c;
+      const isOff=offList.includes(c);
+      const t=document.createElement('div'); t.className='pg-tile'+(set.has(c)?' on':'')+(isOff?' off':''); t.textContent=c;
       t.setAttribute('role','button'); t.tabIndex=0; t.setAttribute('aria-pressed',set.has(c)?'true':'false');
-      if(off.includes(c)) t.title='진도 설정에서 꺼져 있어요';
+      if(isOff) t.title='진도 설정에서 꺼져 있어요';
       t.onclick=()=>{ set.has(c)?set.delete(c):set.add(c); saveTargets(); renderTargets(); };
       box.appendChild(t);
     });
   };
-  mk(document.getElementById('tgCons'), CHO_GROUPS.flatMap(g=>g.idx).map(i=>CHO[i]), TG.cons);
-  mk(document.getElementById('tgVow'), JUNG_GROUPS.flatMap(g=>g.idx).map(i=>JUNG[i]), TG.vow);
-  document.querySelectorAll('#targetPosSeg .seg-btn').forEach(b=>b.classList.toggle('on', b.dataset.tpos===TG.pos));
+  mk('tgCho', CHO_GROUPS.flatMap(g=>g.idx).map(i=>CHO[i]), TG.cho, off.cho);
+  mk('tgVow', JUNG_GROUPS.flatMap(g=>g.idx).map(i=>JUNG[i]), TG.vow, off.vow);
+  mk('tgJong', JONG_GROUPS.filter(g=>!g.fixed).flatMap(g=>g.idx).map(i=>JONG[i]), TG.jong, off.jong);
 }
 /* 진도에 꺼져 있는 집중 음소 (이 소리는 결과에 나올 수 없음) */
-function targetsOffProgress(){
+function targetsOff(){
   const cho=new Set(enabled('cho').map(i=>CHO[i])), jung=new Set(enabled('jung').map(i=>JUNG[i])), jong=new Set(enabled('jong').map(i=>JONG[i]));
-  const off=[];
-  TG.cons.forEach(c=>{ const inCho=cho.has(c), inJong=jong.has(c); if(TG.pos==='cho'?!inCho : TG.pos==='jong'?!inJong : !(inCho||inJong)) off.push(c); });
-  TG.vow.forEach(v=>{ if(!jung.has(v)) off.push(v); });
-  return off;
+  return {cho:[...TG.cho].filter(c=>!cho.has(c)), vow:[...TG.vow].filter(v=>!jung.has(v)), jong:[...TG.jong].filter(c=>!jong.has(c))};
 }
-function setTargetPos(p){ TG.pos=p; saveTargets(); renderTargets(); }
-function clearTargets(){ TG.cons.clear(); TG.vow.clear(); saveTargets(); renderTargets(); }
+function targetsOffProgress(){
+  const o=targetsOff();
+  return [...o.cho.map(c=>'첫소리 '+c), ...o.vow.map(v=>'모음 '+v), ...o.jong.map(c=>'받침 '+c)];
+}
+function clearTargets(kind){
+  (kind? [kind] : ['cho','vow','jong']).forEach(k=>TG[k].clear());
+  saveTargets(); renderTargets();
+}
 
 /* ---------- 헷갈리는 짝 (한 소리만 다른 단어) ---------- */
 const CONTRAST_CONS=[['ㄱ','ㅋ','ㄲ'],['ㄷ','ㅌ','ㄸ'],['ㅂ','ㅍ','ㅃ'],['ㅈ','ㅊ','ㅉ'],['ㅅ','ㅆ'],['ㄴ','ㄹ'],['ㅁ','ㅂ']];
@@ -1944,13 +1956,13 @@ function genPairs(syll,batchim,count,level){
       // 묶음 하나씩 따로 — ㅓ–ㅗ와 ㅗ–ㅜ가 ㅓ–ㅗ–ㅜ 한 줄로 합쳐지지 않게
       const tries=[];
       const c=CHO[d.ci];   // 첫소리
-      if(!hasTargets() || (TG.cons.has(c) && TG.pos!=='jong'))
+      if(!hasTargets() || TG.cho.has(c))
         CONTRAST_CONS.filter(g=>g.includes(c)).forEach(g=>tries.push(['c'+g.join(''), g.filter(x=>x!==c).map(x=>composeSyl(CHO.indexOf(x),d.mi,d.ji))]));
       const v=JUNG[d.mi];  // 가운뎃소리
       if(!hasTargets() || TG.vow.has(v))
         CONTRAST_VOW.filter(g=>g.includes(v)).forEach(g=>tries.push(['v'+g.join(''), g.filter(x=>x!==v).map(x=>composeSyl(d.ci,JUNG.indexOf(x),d.ji))]));
       const j=d.ji? JONG[d.ji] : null;   // 받침끼리(밤–밥, 발–반)
-      if(j && (!hasTargets() || (TG.cons.has(j) && TG.pos!=='cho')))
+      if(j && (!hasTargets() || TG.jong.has(j)))
         CONTRAST_JONG.filter(g=>g.includes(j)).forEach(g=>tries.push(['j'+g.join(''), g.filter(x=>x!==j).map(x=>composeSyl(d.ci,d.mi,JONG.indexOf(x)))]));
       tries.forEach(([kind,syls])=>{
         const found=syls.map(sy=>chars.slice(0,i).join('')+sy+chars.slice(i+1).join('')).filter(ok);
@@ -2110,7 +2122,7 @@ function renderResult(items,head){
   if(!items.length){
     const off=hasTargets()? targetsOffProgress() : [];
     const msg=off.length
-      ? '집중 음소 '+off.join('·')+'이(가) 진도 설정에서 꺼져 있어요. ⚙️ 진도 설정에서 켠 뒤 다시 생성해 주세요.'
+      ? '집중 음소('+off.join(', ')+')가 진도 설정에서 꺼져 있어요. ⚙️ 진도 설정에서 켠 뒤 다시 생성해 주세요.'
       : '조건에 맞는 항목이 부족해요. 진도를 더 켜거나 조건을 바꿔보세요.';
     const d=document.createElement('div'); d.className='result-empty'; d.textContent=msg;
     list.innerHTML=''; list.appendChild(d); lastResult=[]; return;
