@@ -625,6 +625,11 @@
   .dx-pickcell{border:1px solid var(--ink);background:var(--white);padding:4px;display:flex;flex-direction:column;align-items:center;font-weight:750;font-size:12px;opacity:.45;color:var(--ink)}
   .dx-pickcell.on{opacity:1;background:var(--mint)}
   .dx-pickcell img{width:64px;height:64px;object-fit:contain}
+  .dx-picks.tall{max-height:440px;overflow:auto;padding-right:2px}
+  .dx-pgrid>*{min-width:0}
+  .dx-pside .dx-pickhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .dx-pickhead .dx-allbtns{margin-left:auto;display:flex;gap:4px}
+  .dx-pside .seg{margin-bottom:10px;max-width:100%;flex-wrap:wrap}
   .dx-sel{width:100%;padding:8px 10px;min-height:40px;border:var(--border);border-radius:0;font-size:13px;font-weight:700;background:var(--white);color:var(--ink)}
   .dx-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
   .dx-fields label{font-size:12px;font-weight:750;display:flex;flex-direction:column;gap:2px}
@@ -3416,7 +3421,7 @@ const DEX=(function(){
     }
     st.append(el('div',{class:'dx-judge'},
       el('button',{class:'dx-btn blue', onclick:()=>startMode(game.key)},'🔄 한 판 더'),
-      game.key==='dict' && game.caught.length ? el('button',{class:'dx-btn', onclick:()=>{ printDate=today(); printPick={}; go('print'); }},'🖨️ 스티커') : null,
+      game.key==='dict' && game.caught.length ? el('button',{class:'dx-btn', onclick:()=>{ printMode='date'; printDate=today(); printPick={}; go('print'); }},'🖨️ 스티커') : null,
       el('button',{class:'dx-btn', onclick:()=>{ game=null; tab='play'; go('theme'); }},'◀ 놀이 고르기')));
     win();
   }
@@ -3626,12 +3631,19 @@ const DEX=(function(){
     'LS-3640':{cols:3, rows:4, w:63, h:63, left:6.5, top:15, px:67, py:67.6, round:true},
     'LS-3112':{cols:3, rows:4, w:63.5, h:70, left:7, top:7.9, px:66, py:70, round:false},
   };
-  let printDate=null, printPick={}, startCell=0, testMode=false;
+  // printMode: 'date' 날짜별(그날 모은 것 다 골라 둠) · 'all' 모은 도감 전체(아이가 원하는 것만 골라 담음, 2026-11-30)
+  let printDate=null, printPick={}, startCell=0, testMode=false, printMode='date', printPickAll={}, printTheme='all';
   function fmtDate(s){ const [y,m,d]=s.split('-').map(Number); return `${m}월 ${d}일 (${'일월화수목금토'[new Date(y,m-1,d).getDay()]})`; }
   function datesAll(){
     const out={};
     DEX_THEMES.forEach(t=>{ if(!ready(t)) return; const by=tRec(t.id).byDate;
       Object.keys(by).forEach(d=>{ by[d].forEach(id=>{ const m=t.byId.get(id); if(m) (out[d]=out[d]||[]).push(m); }); }); });
+    return out;
+  }
+  function collectedAll(){   // 모은 도감 전체: 주제 순서 → 번호 순서
+    const out=[];
+    DEX_THEMES.forEach(t=>{ if(!ready(t)) return; const dex=tRec(t.id).dex;
+      Object.keys(dex).map(Number).sort((a,b)=>a-b).forEach(id=>{ const m=dex[id]>0 && t.byId.get(id); if(m) out.push(m); }); });
     return out;
   }
   function renderPrint(r){
@@ -3640,17 +3652,35 @@ const DEX=(function(){
     r.append(top('← 주제', ()=>go('topics'), '🖨️ 스티커 출력', null));
     const side=el('div',{class:'dx-pside card'}), main=el('div',{});
     const h3=t=>el('h3',{},t);
-    side.append(h3('1. 날짜'));
-    const ds=el('div',{class:'dx-row', style:'margin:0'});
-    if(!dates.length) ds.append(el('p',{class:'hint'},'아직 모은 그림이 없어요. 받아쓰기에서 맞히면 그날 날짜로 모여요.'));
-    dates.forEach(d=>ds.append(el('button',{class:'mini-btn'+(d===printDate?' dx-on':''), onclick:()=>{ printDate=d; printPick={}; render(); }},`${fmtDate(d)} · ${all[d].length}장`)));
-    side.append(ds);
-    const list=printDate?all[printDate]:[];
-    list.forEach(m=>{ if(!(m.key in printPick)) printPick[m.key]=true; });
-    side.append(h3('2. 출력할 그림'));
-    const pk=el('div',{class:'dx-picks'});
-    list.forEach(m=>pk.append(el('button',{class:'dx-pickcell'+(printPick[m.key]?' on':''), onclick:()=>{ printPick[m.key]=!printPick[m.key]; render(); }},
-      el('img',{src:m.img, alt:''}), el('span',{},(printPick[m.key]?'✅ ':'⬜ ')+m.name))));
+    side.append(h3('1. 고르는 방법'));
+    side.append(seg([['date','날짜별'],['all','모은 도감 전체']], v=>printMode===v, v=>{ printMode=v; render(); }));
+    let list, pick;
+    if(printMode==='date'){
+      const ds=el('div',{class:'dx-row', style:'margin:0'});
+      if(!dates.length) ds.append(el('p',{class:'hint'},'아직 모은 그림이 없어요. 받아쓰기에서 맞히면 그날 날짜로 모여요.'));
+      dates.forEach(d=>ds.append(el('button',{class:'mini-btn'+(d===printDate?' dx-on':''), onclick:()=>{ printDate=d; printPick={}; render(); }},`${fmtDate(d)} · ${all[d].length}장`)));
+      side.append(ds);
+      list=printDate?all[printDate]:[]; pick=printPick;
+      list.forEach(m=>{ if(!(m.key in pick)) pick[m.key]=true; });
+    } else {
+      const got=collectedAll(), ths=DEX_THEMES.filter(t=>got.some(m=>m.theme===t.id));
+      if(printTheme!=='all' && !ths.some(t=>t.id===printTheme)) printTheme='all';
+      pick=printPickAll; list=got;
+      if(!got.length) side.append(el('p',{class:'hint'},'아직 모은 그림이 없어요. 받아쓰기에서 맞히면 도감에 모여요.'));
+      else {
+        side.append(el('p',{class:'hint', style:'margin:0 0 8px'},'여러 날 모은 그림 중에서 원하는 것만 골라 담아요.'));
+        if(ths.length>1) side.append(seg([['all',`모두 ${got.length}`], ...ths.map(t=>[t.id,`${t.icon} ${t.name} ${got.filter(m=>m.theme===t.id).length}`])], v=>printTheme===v, v=>{ printTheme=v; render(); }));
+      }
+    }
+    const shown=printMode==='all' && printTheme!=='all' ? list.filter(m=>m.theme===printTheme) : list;
+    const nPick=list.filter(m=>pick[m.key]).length;
+    side.append(el('h3',{class:'dx-pickhead'}, '2. 출력할 그림', el('span',{class:'card-sub', style:'font-weight:600'},`${nPick}장 골랐어요`),
+      shown.length ? el('span',{class:'dx-allbtns'},
+        el('button',{class:'mini-btn', onclick:()=>{ shown.forEach(m=>pick[m.key]=true); render(); }},'모두 고르기'),
+        el('button',{class:'mini-btn', onclick:()=>{ shown.forEach(m=>pick[m.key]=false); render(); }},'모두 빼기')) : null));
+    const pk=el('div',{class:'dx-picks'+(printMode==='all'?' tall':'')});
+    shown.forEach(m=>pk.append(el('button',{class:'dx-pickcell'+(pick[m.key]?' on':''), onclick:()=>{ pick[m.key]=!pick[m.key]; render(); }},
+      el('img',{src:m.img, alt:''}), el('span',{},(pick[m.key]?'✅ ':'⬜ ')+m.name))));
     side.append(pk);
     side.append(h3('3. 라벨지'));
     const ps=el('select',{class:'dx-sel', 'aria-label':'라벨지 종류'});
@@ -3672,10 +3702,10 @@ const DEX=(function(){
     for(let i=0;i<cells;i++) sm.append(el('button',{class:'dx-sc'+(i<startCell?' used':i===startCell?' cur':''), title:(i+1)+'번 칸', onclick:()=>{ startCell=i; render(); }},String(i+1)));
     side.append(sm);
     side.append(el('div',{class:'genbtns'},
-      el('button',{class:'btn-gen', onclick:()=>{ if(TRIAL){ trialLock('그림 도감 스티커 출력'); return; } testMode=false; if(!Object.values(printPick).some(Boolean)) return toast('출력할 그림을 골라 주세요'); doPrint(); }},'🖨️ 인쇄'+(TRIAL?' 🔒':'')),
+      el('button',{class:'btn-gen', onclick:()=>{ if(TRIAL){ trialLock('그림 도감 스티커 출력'); return; } testMode=false; if(!list.some(m=>pick[m.key])) return toast('출력할 그림을 골라 주세요'); doPrint(); }},'🖨️ 인쇄'+(TRIAL?' 🔒':'')),
       el('button',{onclick:()=>{ if(TRIAL){ trialLock('그림 도감 스티커 출력'); return; } testMode=true; render(); doPrint(()=>{ testMode=false; render(); }); }},'📐 정렬 테스트'+(TRIAL?' 🔒':''))));
     side.append(el('p',{class:'hint', style:'margin-top:12px'},'인쇄 창에서 배율 100%(실제 크기), 여백 없음, 머리글·바닥글 끄기로 맞춰 주세요. 처음에는 ‘정렬 테스트’를 보통 종이에 뽑아 라벨지에 겹쳐 보고, 어긋나면 밀림 보정에 mm를 넣어요.'));
-    const chosen=testMode?[]:list.filter(m=>printPick[m.key]);
+    const chosen=testMode?[]:list.filter(m=>pick[m.key]);
     const wrap=el('div',{id:'dxSheetWrap'}), sheets=el('div',{id:'dxSheets'});
     wrap.append(sheets);
     main.append(el('p',{class:'hint', id:'dxPCount', style:'margin:0 0 8px'}, testMode?'정렬 테스트: 칸 테두리만 인쇄해요(보통 종이에)':`${chosen.length}장 · ${startCell+1}번 칸부터`), wrap);
