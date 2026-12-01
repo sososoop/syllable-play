@@ -533,10 +533,13 @@
   .dx-top h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.05em;flex:1;min-width:0}
   .dx-pill{display:inline-flex;align-items:center;gap:6px;border:var(--border);background:var(--white);padding:5px 12px;font-size:13px;font-weight:800;white-space:nowrap}
   .dx-sum{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border:var(--border);background:var(--white);box-shadow:3px 3px 0 var(--soft-shadow);padding:11px 16px;margin:0 0 16px;font-size:14px}
-  .dx-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
-  .dx-mode{text-align:left;background:var(--white);border:var(--border);box-shadow:3px 3px 0 var(--soft-shadow);padding:16px 18px;display:flex;gap:14px;align-items:flex-start;color:var(--ink);transition:transform .15s,box-shadow .15s}
+  .dx-modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+  .dx-mode{text-align:left;background:var(--white);border:var(--border);box-shadow:3px 3px 0 var(--soft-shadow);padding:14px 16px;display:flex;gap:16px;align-items:flex-start;color:var(--ink);transition:transform .15s,box-shadow .15s}
+  .dx-prev{flex:none;position:relative;width:120px;height:138px;overflow:hidden;border:var(--border);background:var(--white);pointer-events:none}
+  .dx-prev .dx-stage{position:absolute;left:0;top:0;width:520px;height:600px;min-height:0;padding:24px 18px;border:0;box-shadow:none;transform:scale(.2308);transform-origin:0 0}
+  .dx-prev.empty{display:grid;place-items:center;padding:10px;background:var(--surface-2);color:var(--muted);font-size:12px;font-weight:700;text-align:center;word-break:keep-all}
+  @media(max-width:520px){.dx-prev{width:96px;height:111px}.dx-prev .dx-stage{transform:scale(.1846)}}
   .dx-mode:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
-  .dx-mode .num{flex:none;width:46px;height:46px;border:var(--border);display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff}
   .dx-mode h3{margin:0 0 4px;font-size:18px;font-weight:850;letter-spacing:-.04em}
   .dx-mode p{margin:0;color:var(--text);font-size:13px;line-height:1.55;word-break:keep-all}
   /* 놀이 진행 */
@@ -3347,9 +3350,19 @@ const DEX=(function(){
         el('button',{class:'mini-btn', onclick:()=>switchMode('prog')},'진도 바꾸기')));
       const box=el('div',{class:'dx-modes'});
       Object.entries(MODES).forEach(([k,M])=>box.append(el('button',{class:'dx-mode', onclick:()=>startMode(k)},
-        el('div',{class:'num', style:'background:'+M.color},M.icon), el('div',{}, el('h3',{},M.title), el('p',{},M.desc)))));
+        modePreview(t,M), el('div',{}, el('h3',{},M.title), el('p',{},M.desc)))));
       r.append(box);
     } else renderDexGrid(r,t);
+  }
+  // 놀이 카드 왼쪽 미리보기: 그 놀이의 첫 화면을 실제로 그려서 작게 줄여 보여 준다(누를 수 없음)
+  function modePreview(t,M){
+    const fr=el('div',{class:'dx-prev', 'aria-hidden':'true'}); fr.inert=true;
+    let q=null; try{ q=(M.make(t)||[])[0]; }catch(e){}
+    if(!q){ fr.classList.add('empty'); fr.append(el('span',{},'진도를 더 켜면 열려요')); return fr; }
+    const st=el('div',{class:'dx-stage'});
+    try{ M.render(q, st); }catch(e){ st.textContent=''; }
+    fr.append(st);
+    return fr;
   }
   function renderDexGrid(r,t){
     const rec=tRec(t.id), pool=poolOf(t);
@@ -3498,7 +3511,7 @@ const DEX=(function(){
 
   const MODES={
     // ① 받침 붙이기: 푸리 → 푸린
-    attach:{ icon:'＋', color:'#e8590c', title:'① 받침 붙이기',
+    attach:{ title:'① 받침 붙이기',
       desc:'받침 없는 글자를 먼저 읽고, 받침을 붙여 다시 읽어요. (토로 → 토론)',
       empty:'받침 있는 이름이 없어요. 01 진도 설정에서 받침을 켜 주세요',
       make(t){ return take(gamePool(t).filter(m=>[...m.name].some(hasCoda)), S.count).map(m=>{
@@ -3520,7 +3533,7 @@ const DEX=(function(){
         st.append(pic, hint, w, area, msg);
       } },
     // ② 이름 읽기
-    read:{ icon:'📖', color:'#044c2e', title:'② 이름 읽기',
+    read:{ title:'② 이름 읽기',
       desc:'이름을 읽어요. 맞게 읽으면 누구인지 그림이 나타나요.',
       make(t){ return take(gamePool(t), S.count).map(m=>({m, tries:0})); },
       render(q, st){
@@ -3532,7 +3545,7 @@ const DEX=(function(){
         st.append(pic, el('p',{class:'dx-hint'},'누구일까? 이름을 읽어요'), w, row, step, msg);
       } },
     // ③ 듣고 찾기 — 선생님이 불러 주고 아이가 고른다
-    listen:{ icon:'👂', color:'#12b5a5', title:'③ 듣고 이름 찾기',
+    listen:{ title:'③ 듣고 이름 찾기',
       desc:'선생님이 불러 주는 이름을, 비슷한 이름들 사이에서 찾아요.',
       make(t){ return take(gamePool(t), S.count).map(m=>({m, tries:0, opts:makeChoices(t,m)})); },
       render(q, st){
@@ -3550,7 +3563,7 @@ const DEX=(function(){
         st.append(pic, el('p',{class:'dx-hint'},'선생님이 이름을 불러 주면, 맞는 이름을 찾아요'), peekBtn(q.m.name,'👀 선생님만 보기'), grid, msg);
       } },
     // ④ 첫 글자 모으기
-    sort:{ icon:'🧺', color:'#141e10', title:'④ 첫 글자 모으기',
+    sort:{ title:'④ 첫 글자 모으기',
       desc:'이름을 읽고, 첫 글자가 같은 바구니에 넣어요.',
       empty:'첫 글자가 같은 이름이 모자라요. 01 진도 설정에서 음소를 더 켜 주세요',
       make(t){
@@ -3592,7 +3605,7 @@ const DEX=(function(){
         st.append(el('p',{class:'dx-hint'},'이름 카드를 누르고 → 첫 글자가 같은 바구니를 눌러요'), bins, cards, msg);
       } },
     // ⑤ 받아쓰기 → 도감
-    dict:{ icon:'✏️', color:'#033a23', title:'⑤ 받아쓰기 → 도감',
+    dict:{ title:'⑤ 받아쓰기 → 도감',
       desc:'그림을 보고 선생님이 불러 주는 이름을 써요. 맞히면 도감에 들어가요! (오늘 연습했고 아직 없는 것부터)',
       make(t){
         const rec=tRec(t.id), p=gamePool(t);
@@ -3635,7 +3648,7 @@ const DEX=(function(){
         setTimeout(()=>input.focus(),60);
       } },
     // ⑥ 문장 읽기
-    sent:{ icon:'💬', color:'#0e9488', title:'⑥ 문장 읽기',
+    sent:{ title:'⑥ 문장 읽기',
       desc:'이름이 나오는 짧은 문장을 읽어요. 진도에서 켠 글자로만 된 문장이 나와요.',
       empty:'지금 진도로 만들 수 있는 문장이 없어요. 01 진도 설정에서 음소를 더 켜 주세요',
       make(t){
